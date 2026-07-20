@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TI - Preencher Equipamentos</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <div id="telaCarregando" class="tela-central">
+      <p>Carregando solicitacao...</p>
+    </div>
+
+    <div id="telaErro" class="tela-central oculto">
+      <div class="erro-icone">X</div>
+      <h2>Solicitacao nao encontrada</h2>
+      <p id="msgErro">Este link ja foi utilizado ou e invalido.</p>
+    </div>
+
+    <div id="telaFormulario" class="oculto">
+
+      <header>
+        <a href="/ti" class="header-back">Voltar ao painel</a>
+        <div class="header-topbar">
+          <img src="/logo.png" alt="Doc Concierge" class="header-logo-img">
+          <button type="button" class="btn-sair" onclick="logout()">Sair</button>
+        </div>
+        <h1>Preencher Equipamentos</h1>
+        <p>Confira os dados do colaborador e cadastre os equipamentos sendo entregues.</p>
+      </header>
+
+      <div class="form-wrapper">
+
+        <section class="secao secao-readonly">
+          <h2>Dados do Colaborador</h2>
+          <div class="grade-2">
+            <div class="campo-leitura">
+              <span class="rotulo">Nome</span>
+              <span id="roNome" class="valor"></span>
+            </div>
+            <div class="campo-leitura">
+              <span class="rotulo">Cargo</span>
+              <span id="roCargo" class="valor"></span>
+            </div>
+            <div class="campo-leitura">
+              <span class="rotulo">CPF</span>
+              <span id="roCpf" class="valor"></span>
+            </div>
+            <div class="campo">
+              <label for="emailColaborador">E-mail do colaborador <span class="obrigatorio">*</span></label>
+              <input type="email" id="emailColaborador" placeholder="colaborador@email.com" required>
+            </div>
+            <div class="campo-leitura">
+              <span class="rotulo">Telefone</span>
+              <span id="roTelefone" class="valor">-</span>
+            </div>
+          </div>
+        </section>
+
+        <form id="formularioTI" novalidate>
+          <section class="secao">
+            <h2>Equipamentos</h2>
+            <p class="dica">
+              Adicione todos os equipamentos entregues ao colaborador.
+              A <strong>Descricao</strong> aparece no termo;
+              os demais campos formam a tabela de patrimonio.
+            </p>
+
+            <div class="tabela-wrapper">
+              <table id="tabelaEquipamentos">
+                <thead>
+                  <tr>
+                    <th>Tipo <span class="obrigatorio">*</span></th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Patrimonio</th>
+                    <th>Condicao</th>
+                    <th>Observacao</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="corpoTabela"></tbody>
+              </table>
+            </div>
+
+            <button type="button" id="btnAdicionar" class="btn-secundario">
+              + Adicionar Equipamento
+            </button>
+          </section>
+
+          <div class="acoes">
+            <button type="submit" id="btnGerar" class="btn-primario">
+              Gerar Termo e Enviar por E-mail
+            </button>
+          </div>
+        </form>
+
+      </div>
+    </div>
+
+    <div id="telaSucesso" class="tela-central oculto">
+      <div class="sucesso-icone">OK</div>
+      <h2>Equipamentos registrados!</h2>
+      <p id="msgSucesso"></p>
+      <p>O colaborador recebera um e-mail para assinar digitalmente.</p>
+      <p>Aguardando assinatura - o RH sera notificado quando o documento for assinado.</p>
+
+      <div id="blocoLinkAssinatura" class="oculto" style="margin-top:20px;">
+        <p style="font-size:0.85rem;color:#777;margin-bottom:8px;">
+          Caso precise enviar o link manualmente:
+        </p>
+        <div class="link-box" style="max-width:480px;margin:0 auto;">
+          <input type="text" id="linkAssinatura" readonly>
+          <button type="button" onclick="copiarLinkAssinatura()">Copiar</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="feedback" class="feedback oculto"></div>
+
+  </div>
+
+  <script src="/ti.js"></script>
+</body>
+</html>

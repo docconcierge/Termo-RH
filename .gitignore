@@ -1,0 +1,28 @@
+# Dependências instaladas localmente
+node_modules/
+
+# Configuração local e credenciais
+.env
+.env.*
+!.env.example
+
+# Dados persistentes e informações pessoais
+data/*
+!data/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+
+# Artefatos, logs e arquivos temporários
+*.log
+*.tar
+*.tar.gz
+coverage/
+dist/
+.cache/
+
+# Arquivos do sistema operacional e editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

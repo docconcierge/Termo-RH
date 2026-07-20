@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; font-size: 11pt; color: #000; }
+    .nova-pagina { page-break-before: always; }
+    .cabecalho { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .logo-texto { font-size: 20pt; color: #888; line-height: 1.1; font-weight: 300; }
+    .logo-icone {
+      width: 52px;
+      height: 52px;
+      border: 3px solid #5b9bd5;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #5b9bd5;
+      font-size: 16pt;
+      font-weight: bold;
+    }
+    .assinatura-empresa {
+      font-family: 'Arial Black', Arial, sans-serif;
+      font-size: 23pt;
+      font-weight: 900;
+      line-height: 1;
+      color: #222049;
+      margin-bottom: 4px;
+    }
+    .divisor { border-top: 1px solid #aaa; margin: 8px 0 28px 0; }
+    h1 { text-align: center; font-size: 13pt; font-weight: bold; margin-bottom: 24px; }
+    h2 { font-size: 11pt; font-weight: bold; margin-bottom: 10px; }
+    p { line-height: 1.6; margin-bottom: 14px; text-align: justify; }
+    .lista-equipamentos { margin: 10px 0 22px 10px; list-style: none; }
+    .lista-equipamentos li { margin-bottom: 6px; }
+    .lista-equipamentos li::before { content: "\27A4  "; }
+    .assinaturas { margin-top: 40px; }
+    .assinatura { margin-bottom: 30px; }
+    .linha { border-bottom: 1px solid #000; width: 260px; margin-bottom: 5px; }
+    .campo-sublinhado { border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+    .campo-sublinhado .rotulo { font-weight: bold; white-space: nowrap; }
+    .campo-sublinhado .valor { flex: 1; }
+    .linha-dupla { display: flex; gap: 30px; }
+    .linha-dupla .campo-sublinhado { flex: 1; }
+    ol { margin: 10px 0 20px 30px; }
+    ol li { margin-bottom: 10px; line-height: 1.5; text-align: justify; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 24px 0; }
+    table th {
+      border: 1px solid #000;
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      background: #f2f2f2;
+    }
+    table td {
+      border: 1px solid #000;
+      padding: 7px 6px;
+      text-align: center;
+      font-size: 10pt;
+      height: 26px;
+    }
+    .img-assinatura { max-height: 60px; max-width: 240px; display: block; margin-bottom: 2px; }
+    .assinatura-centro { text-align: center; margin-top: 50px; }
+    .assinatura-centro .linha { margin: 0 auto 6px auto; }
+  </style>
+</head>
+<body>
+<div>
+  <div class="cabecalho">
+    <img src="http://localhost:3000/logo.png" style="height:52px;width:auto;" alt="Doc Concierge">
+  </div>
+
+  <div class="divisor"></div>
+
+  <h1>TERMO DE RECIBO DE EQUIPAMENTOS</h1>
+
+  <p>
+    <strong><%= colaborador.nome %></strong>, <%= colaborador.cargo %>,
+    inscrito(a) no CPF sob o n<%= String.fromCharCode(186) %> <strong><%= colaborador.cpf %></strong>
+    declaro e confirmo o recebimento do material de trabalho cedido pela
+    <strong><%= empresa.nome %></strong>, conforme especificado a seguir.
+  </p>
+
+  <ul class="lista-equipamentos">
+    <% equipamentos.forEach(function(eq) { %>
+      <li>
+        <%= eq.descricao %><% if (eq.marca || eq.modelo) { %> <%= eq.marca %> <%= eq.modelo %><% } %>
+        <% if (eq.observacao) { %>(<%= eq.observacao %>)<% } %>
+      </li>
+    <% }); %>
+  </ul>
+
+  <p>Sao Paulo, <%= dataAtual %>.</p>
+
+  <div class="assinaturas">
+    <div class="assinatura">
+      <% if (assinatura) { %>
+        <img src="<%= assinatura %>" class="img-assinatura">
+      <% } %>
+      <div class="linha"></div>
+      <p><%= colaborador.nome %></p>
+    </div>
+    <div class="assinatura">
+      <div class="assinatura-empresa">Doc Concierge</div>
+      <div class="linha"></div>
+      <p><%= empresa.nome %></p>
+    </div>
+  </div>
+</div>
+
+<div class="nova-pagina">
+  <h1>Termo de Responsabilidade pela Guarda e Uso de Equipamento</h1>
+
+  <h2>IDENTIFICACAO DO EMPREGADO</h2>
+
+  <div class="campo-sublinhado">
+    <span class="rotulo">Nome:</span>
+    <span class="valor"><%= colaborador.nome %></span>
+  </div>
+
+  <div class="linha-dupla">
+    <div class="campo-sublinhado">
+      <span class="rotulo">Fone para contato</span>
+      <span class="valor"><%= colaborador.telefone || '' %></span>
+    </div>
+    <div class="campo-sublinhado" style="flex: 2;">
+      <span class="rotulo">e-mail:</span>
+      <span class="valor"><%= colaborador.email %></span>
+    </div>
+  </div>
+
+  <br>
+
+  <p>
+    Recebi da empresa: <strong><%= empresa.nome %></strong>,
+    CNPJ n<%= String.fromCharCode(186) %> <strong><%= empresa.cnpj %></strong>
+    a titulo de emprestimo, para meu uso exclusivo, conforme determinado na lei,
+    os equipamentos especificados neste termo de responsabilidade,
+    comprometendo-me a mante-los em perfeito estado de conservacao,
+    ficando ciente de que:
+  </p>
+
+  <ol>
+    <li>
+      Se o equipamento for danificado ou inutilizado por emprego inadequado,
+      mau uso, negligencia ou extravio (conforme Anexo A), a empresa me fornecera
+      novo equipamento e cobrara o valor de um equipamento da mesma marca ou
+      equivalente ao da praca.
+    </li>
+    <li>
+      Em caso de dano, inutilizacao ou extravio do equipamento deverei comunicar
+      imediatamente ao setor competente.
+    </li>
+    <li>
+      Terminando os servicos ou no caso de rescisao do contrato de trabalho,
+      devolverei o equipamento completo e em perfeito estado de conservacao,
+      considerando-se o tempo do uso do mesmo, ao setor competente.
+    </li>
+    <li>
+      Em caso de danos de hardware, dados ou software e estritamente proibido
+      disponibilizar o equipamento para pessoas ou empresas que nao possuem
+      vinculo com a <strong><%= empresa.nome %></strong>.
+    </li>
+    <li>
+      Estando os equipamentos em minha posse, estarei sujeito a inspecoes
+      sem previo aviso.
+    </li>
+    <li>
+      O funcionario expressamente autoriza o desconto em folha de pagamento
+      por quaisquer valores devidos a <strong><%= empresa.nome %></strong>
+      em decorrencia de mau uso, perda ou nao devolucao dos equipamentos,
+      conforme lei.
+    </li>
+  </ol>
+
+  <table>
+    <thead>
+      <tr>
+        <th>TIPO</th>
+        <th>MARCA</th>
+        <th>MODELO</th>
+        <th>PATRIMONIO</th>
+        <th>CONDICAO</th>
+        <th>OBSERVACAO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% equipamentos.forEach(function(eq) { %>
+        <tr>
+          <td><%= eq.descricao || '' %></td>
+          <td><%= eq.marca || '' %></td>
+          <td><%= eq.modelo || '' %></td>
+          <td><%= eq.patrimonio || '' %></td>
+          <td><%= eq.condicao || '' %></td>
+          <td><%= eq.observacao || '' %></td>
+        </tr>
+      <% }); %>
+      <%
+        var linhasVazias = Math.max(0, 4 - equipamentos.length);
+        for (var i = 0; i < linhasVazias; i++) {
+      %>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <p>Sao Paulo, <%= dataAtual %>.</p>
+
+  <div class="assinatura-centro">
+    <% if (assinatura) { %>
+      <img src="<%= assinatura %>" class="img-assinatura" style="display:block;margin:0 auto 4px auto;">
+    <% } %>
+    <div class="linha"></div>
+    <p><strong>ASSINATURA</strong></p>
+  </div>
+</div>
+</body>
+</html>

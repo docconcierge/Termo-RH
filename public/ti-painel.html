@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TI — Painel de Solicitações</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <header>
+      <div class="header-topbar">
+        <img src="/logo.png" alt="Doc Concierge" class="header-logo-img">
+      </div>
+      <h1>Solicitações Pendentes</h1>
+      <p>Colaboradores aguardando o registro de equipamentos.</p>
+    </header>
+
+    <div class="content-card">
+
+      <div class="painel-header">
+        <span class="dica" id="painel-subtitulo">Carregando...</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn-mini" id="btnAtualizar">↻ Atualizar</button>
+          <button class="btn-mini" id="btnAbrirConfig">Configuracoes</button>
+        </div>
+      </div>
+
+      <div id="listaPendentes">
+        <p style="color:#aaa;padding:20px 0 8px 0;">Carregando solicitações...</p>
+      </div>
+
+    </div>
+
+    <div id="painelConfigTI" class="content-card oculto" style="margin-top:16px;">
+      <div class="secao">
+        <h2>Configuracoes de E-mail</h2>
+        <p class="dica">E-mail que recebe a notificacao quando o RH cadastra um novo colaborador.</p>
+        <div class="campo" style="max-width:420px;margin-top:16px;">
+          <label for="inputEmailTI">E-mail do TI</label>
+          <input type="email" id="inputEmailTI" placeholder="ti@empresa.com.br">
+        </div>
+        <div class="acoes" style="margin-top:12px;">
+          <button type="button" id="btnSalvarEmailTI" class="btn-primario">Salvar</button>
+          <button type="button" id="btnFecharConfig" class="btn-secundario">Fechar</button>
+        </div>
+        <div id="feedbackConfigTI" class="feedback oculto" style="margin-top:12px;"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/ti-painel.js"></script>
+</body>
+</html>

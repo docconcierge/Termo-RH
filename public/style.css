@@ -1,0 +1,897 @@
+/* ==============================
+   Reset e base
+============================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+  background: #f4f4f4;
+  color: #333;
+  padding: 24px 16px;
+  min-height: 100vh;
+}
+
+/* ==============================
+   Container principal
+============================== */
+.container {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+/* ==============================
+   Cabeçalho
+============================== */
+header {
+  background: #222049;
+  color: #fff;
+  padding: 24px 32px;
+  border-radius: 10px 10px 0 0;
+}
+
+.header-logo {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 300;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  margin-bottom: 4px;
+}
+
+.header-logo-img {
+  height: 32px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.92;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+header p {
+  font-size: 0.9rem;
+  opacity: 0.75;
+}
+
+.header-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+
+.header-back {
+  display: inline-block;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  margin-bottom: 10px;
+  transition: color 0.15s;
+}
+.header-back:hover { color: #fff; }
+
+/* ==============================
+   Formulário
+============================== */
+form {
+  background: #fff;
+  padding: 32px;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* ==============================
+   Seções
+============================== */
+.secao {
+  margin-bottom: 36px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.secao:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.secao h2 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #222049;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid rgba(94, 147, 204, 0.35);
+}
+
+/* ==============================
+   Grid de campos 2 colunas
+============================== */
+.grade-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* ==============================
+   Campos do formulário
+============================== */
+.campo label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+.obrigatorio {
+  color: #e53935;
+}
+
+.campo input,
+.campo select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  font-size: 0.93rem;
+  color: #333;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  background: #fafafa;
+}
+
+.campo input:focus,
+.campo select:focus {
+  outline: none;
+  border-color: #5e93cc;
+  box-shadow: 0 0 0 3px rgba(94, 147, 204, 0.18);
+  background: #fff;
+}
+
+.campo input.invalido {
+  border-color: #e53935;
+}
+
+/* ==============================
+   Dica / subtítulo
+============================== */
+.dica {
+  font-size: 0.85rem;
+  color: #777;
+  margin-bottom: 14px;
+  line-height: 1.5;
+}
+
+/* ==============================
+   Tabela de equipamentos
+============================== */
+.tabela-wrapper {
+  overflow-x: auto;
+  margin-bottom: 12px;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+}
+
+#tabelaEquipamentos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+#tabelaEquipamentos thead th {
+  background: #f5f5f5;
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #555;
+  border-bottom: 2px solid #ddd;
+  white-space: nowrap;
+}
+
+#tabelaEquipamentos tbody td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+#tabelaEquipamentos tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#tabelaEquipamentos input,
+#tabelaEquipamentos select {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background: #fafafa;
+  color: #333;
+}
+
+#tabelaEquipamentos input:focus,
+#tabelaEquipamentos select:focus {
+  outline: none;
+  border-color: #5e93cc;
+  background: #fff;
+}
+
+/* Coluna do botão remover — largura fixa */
+#tabelaEquipamentos th:last-child,
+#tabelaEquipamentos td:last-child {
+  width: 40px;
+  text-align: center;
+}
+
+/* ==============================
+   Botões
+============================== */
+.btn-remover {
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+  border-radius: 4px;
+  padding: 4px 9px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: bold;
+  transition: background 0.15s;
+}
+
+.btn-remover:hover {
+  background: #ffcdd2;
+}
+
+.btn-secundario {
+  background: transparent;
+  color: #222049;
+  border: 1px dashed #5e93cc;
+  padding: 8px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  transition: background 0.15s;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-secundario:hover {
+  background: rgba(94, 147, 204, 0.1);
+}
+
+.acoes {
+  text-align: center;
+  padding-top: 8px;
+}
+
+.btn-primario {
+  background: #222049;
+  color: #fff;
+  border: none;
+  padding: 13px 44px;
+  border-radius: 7px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+  letter-spacing: 0.3px;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.btn-primario:hover {
+  background: #2d2a5e;
+}
+
+.btn-primario:disabled {
+  background: rgba(34, 32, 73, 0.38);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.btn-sair {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  padding: 8px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  transition: background 0.2s, border-color 0.2s;
+  text-decoration: none;
+}
+
+.btn-sair:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+/* ==============================
+   Feedback (sucesso / erro)
+============================== */
+.feedback {
+  margin-top: 20px;
+  padding: 14px 20px;
+  border-radius: 7px;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.feedback.oculto {
+  display: none;
+}
+
+.feedback.sucesso {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+}
+
+.feedback.erro {
+  background: #ffebee;
+  color: #c62828;
+  border: 1px solid #ef9a9a;
+}
+
+/* ==============================
+   Telas centralizadas (carregando / erro / sucesso)
+============================== */
+.tela-central {
+  background: #fff;
+  border-radius: 0 0 10px 10px;
+  padding: 60px 32px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tela-central p {
+  color: #666;
+  margin-top: 8px;
+  text-align: center;
+}
+
+.tela-central h2 {
+  font-size: 1.3rem;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.sucesso-icone {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+  font-weight: bold;
+}
+
+.erro-icone {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #ffebee;
+  color: #c62828;
+  font-size: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px auto;
+  font-weight: bold;
+}
+
+/* ==============================
+   Tela de sucesso do RH (com link)
+============================== */
+.tela-sucesso {
+  background: #fff;
+  border-radius: 0 0 10px 10px;
+  padding: 48px 32px;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.tela-sucesso h2 {
+  font-size: 1.3rem;
+  color: #2e7d32;
+  margin-bottom: 10px;
+}
+
+.tela-sucesso p {
+  color: #555;
+  margin-bottom: 16px;
+  text-align: center;
+}
+
+.link-box {
+  display: flex;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto 10px auto;
+}
+
+.link-box input {
+  flex: 1;
+  padding: 9px 12px;
+  border: 1px solid #d0d0d0;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  background: #f5f5f5;
+  color: #333;
+}
+
+.link-box button {
+  background: #222049;
+  color: #fff;
+  border: none;
+  padding: 9px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.link-box button:hover {
+  background: #2d2a5e;
+}
+
+.msg-copiado {
+  font-size: 0.82rem;
+  color: #2e7d32;
+  margin-bottom: 20px;
+}
+
+/* ==============================
+   Seção somente leitura (TI vê dados do colaborador)
+============================== */
+.secao-readonly {
+  background: #f4f4f4;
+  border: 1px solid rgba(94, 147, 204, 0.25);
+  border-radius: 8px;
+  padding: 20px 24px;
+  margin-bottom: 28px;
+}
+
+.secao-readonly h2 {
+  color: #5e93cc;
+  border-bottom-color: rgba(94, 147, 204, 0.25);
+}
+
+.campo-leitura {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.campo-leitura .rotulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.campo-leitura .valor {
+  font-size: 0.95rem;
+  color: #222;
+  font-weight: 500;
+}
+
+/* Wrapper branco da página do TI */
+.form-wrapper {
+  background: #fff;
+  padding: 32px;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.form-wrapper form {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ==============================
+   content-card
+============================== */
+.content-card {
+  background: #fff;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.content-card form {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* ==============================
+   Tabs
+============================== */
+.tabs-nav {
+  display: flex;
+  border-bottom: 2px solid #e8e8e8;
+  padding: 0 8px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 14px 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #888;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -2px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab:hover  { color: #5e93cc; }
+.tab.ativo  { color: #222049; border-bottom-color: #5e93cc; }
+
+/* Badge vermelho com contagem */
+.badge-contador {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #e53935;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  padding: 0 5px;
+}
+.badge-contador:empty { display: none; }
+
+/* ==============================
+   Painéis de aba
+============================== */
+.tab-painel {
+  padding: 28px 32px 32px 32px;
+}
+
+.sucesso-painel {
+  text-align: center;
+  padding: 32px 0 8px 0;
+}
+.sucesso-painel h2 { font-size: 1.3rem; color: #2e7d32; margin-bottom: 10px; }
+.sucesso-painel p  { color: #555; margin-bottom: 16px; text-align: center; }
+
+/* ==============================
+   Cabeçalho dos painéis de listagem
+============================== */
+.painel-header,
+.termos-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px 0 32px;
+  margin-bottom: 4px;
+}
+
+/* ==============================
+   Seção dentro da lista de termos
+============================== */
+.secao-termos {
+  margin-bottom: 28px;
+}
+
+.secao-termos h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+}
+
+/* ==============================
+   Cards de termo
+============================== */
+.termo-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin-bottom: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.termo-card:hover {
+  border-color: rgba(94, 147, 204, 0.4);
+  box-shadow: 0 2px 8px rgba(34, 32, 73, 0.07);
+}
+
+.termo-card-info  { flex: 1; min-width: 0; }
+.termo-card-nome  { font-size: 0.97rem; font-weight: 700; color: #222; margin-bottom: 2px; }
+.termo-card-cargo { font-size: 0.83rem; color: #666; margin-bottom: 6px; }
+.termo-card-meta  { font-size: 0.76rem; color: #aaa; }
+
+.termo-card-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ==============================
+   Badges de status
+============================== */
+.badge-status {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.badge-ti         { background: #fff3e0; color: #e65100; border: 1px solid #ffcc80; }
+.badge-assinatura { background: rgba(94, 147, 204, 0.12); color: #222049; border: 1px solid rgba(94, 147, 204, 0.4); }
+.badge-concluido  { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+
+/* ==============================
+   Botão compacto (copiar / atualizar)
+============================== */
+.btn-mini {
+  font-size: 0.78rem;
+  color: #5e93cc;
+  background: none;
+  border: 1px solid rgba(94, 147, 204, 0.4);
+  border-radius: 5px;
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  white-space: nowrap;
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-mini:hover { background: rgba(94, 147, 204, 0.1); }
+
+/* Botão "Preencher Equipamentos" no painel do TI */
+.btn-preencher {
+  display: inline-block;
+  font-size: 0.85rem;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  text-align: center;
+}
+
+/* ==============================
+   Estado vazio
+============================== */
+.estado-vazio {
+  text-align: center;
+  padding: 48px 20px;
+  color: #bbb;
+}
+.estado-vazio .vazio-icone {
+  font-size: 2.5rem;
+  margin-bottom: 12px;
+}
+.estado-vazio p { font-size: 0.9rem; color: #bbb; }
+
+/* ==============================
+   Utilitário oculto
+============================== */
+.oculto {
+  display: none !important;
+}
+
+/* ==============================
+   Login / seleção de perfil
+============================== */
+.login-body {
+  margin: 0;
+  padding: 24px;
+  background:
+    radial-gradient(circle at top left, rgba(94, 147, 204, 0.14), transparent 32%),
+    linear-gradient(135deg, #edf2f8 0%, #f4f4f4 45%, #e8eef6 100%);
+}
+
+.login-shell {
+  width: min(960px, 100%);
+  margin: 0 auto;
+  min-height: calc(100vh - 48px);
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(94, 147, 204, 0.18);
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(34, 32, 73, 0.14);
+}
+
+.login-hero {
+  padding: 56px 48px;
+  background: linear-gradient(160deg, #222049 0%, #2d2a5e 46%, #1a183a 100%);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.login-hero h1 {
+  font-size: clamp(2rem, 3vw, 2.8rem);
+  line-height: 1.08;
+  margin-bottom: 16px;
+}
+
+.login-hero p {
+  max-width: 34ch;
+  color: rgba(255, 255, 255, 0.78);
+  line-height: 1.6;
+}
+
+.login-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.login-tags span {
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.8rem;
+}
+
+.login-card {
+  padding: 56px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.94);
+}
+
+.login-card h2 {
+  font-size: 1.7rem;
+  color: #222049;
+  margin-bottom: 8px;
+}
+
+.login-card > p {
+  color: #64748b;
+  line-height: 1.55;
+  margin-bottom: 28px;
+}
+
+.login-form {
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.login-form .campo + .campo {
+  margin-top: 16px;
+}
+
+.btn-login {
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* Logo na tela de login */
+.login-logo-hero {
+  height: 40px;
+  width: auto;
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+  margin-bottom: 28px;
+}
+
+.login-logo-card {
+  height: 36px;
+  width: auto;
+  margin-bottom: 20px;
+  display: block;
+}
+
+/* Botões de perfil na tela de seleção */
+.perfil-opcoes {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+  justify-content: center;
+}
+
+.btn-perfil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 140px;
+  height: 100px;
+  border-radius: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 2px solid transparent;
+  transition: transform 0.15s, box-shadow 0.15s;
+  color: #fff;
+}
+
+.btn-perfil:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(34, 32, 73, 0.2);
+}
+
+.btn-perfil span {
+  font-size: 0.78rem;
+  font-weight: 400;
+  margin-top: 4px;
+  opacity: 0.85;
+}
+
+.btn-perfil-rh  { background: #222049; }
+.btn-perfil-ti  { background: #5e93cc; }
+
+/* ==============================
+   Responsivo
+============================== */
+@media (max-width: 640px) {
+  .grade-2 {
+    grid-template-columns: 1fr;
+  }
+
+  form {
+    padding: 20px 16px;
+  }
+
+  header {
+    padding: 20px 20px;
+  }
+
+  .header-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .login-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .login-hero,
+  .login-card {
+    padding: 32px 24px;
+  }
+}

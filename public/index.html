@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RH - Termos de Equipamentos</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="container">
+
+    <header>
+      <div class="header-topbar">
+        <img src="/logo.png" alt="Doc Concierge" class="header-logo-img">
+      </div>
+      <h1>Termos de Equipamentos</h1>
+      <p>Cadastre novos colaboradores ou acompanhe os termos em andamento.</p>
+    </header>
+
+    <div class="content-card">
+
+      <nav class="tabs-nav">
+        <button class="tab ativo" id="tabNovo">+ Novo Colaborador</button>
+        <button class="tab" id="tabTermos">
+          Termos em Andamento
+          <span class="badge-contador" id="contadorTermos"></span>
+        </button>
+        <button class="tab" id="tabConfig">Configuracoes</button>
+      </nav>
+
+      <div id="painelNovo" class="tab-painel">
+
+        <form id="formulario" novalidate>
+          <section class="secao">
+            <h2>Dados do Colaborador</h2>
+
+            <div class="grade-2">
+              <div class="campo">
+                <label for="nome">Nome completo <span class="obrigatorio">*</span></label>
+                <input type="text" id="nome" placeholder="Ex: Joao da Silva" required>
+              </div>
+
+              <div class="campo">
+                <label for="cargo">Cargo <span class="obrigatorio">*</span></label>
+                <input type="text" id="cargo" placeholder="Ex: Auxiliar Administrativo" required>
+              </div>
+
+              <div class="campo">
+                <label for="cpf">CPF <span class="obrigatorio">*</span></label>
+                <input type="text" id="cpf" placeholder="000.000.000-00" maxlength="14" required>
+              </div>
+
+              <div class="campo">
+                <label for="telefone">Telefone</label>
+                <input type="text" id="telefone" placeholder="(11) 99999-9999" maxlength="15">
+              </div>
+
+              <div class="campo">
+                <label for="dataDocumento">Data do documento <span class="obrigatorio">*</span></label>
+                <input type="date" id="dataDocumento" required>
+              </div>
+            </div>
+          </section>
+
+          <div class="acoes">
+            <button type="submit" id="btnEnviar" class="btn-primario">
+              Enviar para o TI
+            </button>
+          </div>
+        </form>
+
+        <div id="telaSuccesso" class="sucesso-painel oculto">
+          <div class="sucesso-icone">OK</div>
+          <h2>Dados enviados!</h2>
+          <p id="msgColaborador"></p>
+          <p>O TI foi notificado por e-mail. Caso precise enviar o link manualmente, copie abaixo:</p>
+
+          <div class="link-box">
+            <input type="text" id="linkGerado" readonly>
+            <button type="button" id="btnCopiar" onclick="copiarLink()">Copiar</button>
+          </div>
+
+          <p id="msgCopiar" class="msg-copiado oculto">Link copiado!</p>
+
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="btn-secundario" onclick="novoColaborador()">
+              + Cadastrar outro colaborador
+            </button>
+            <button type="button" class="btn-secundario" onclick="ativarTab('termos')">
+              Ver termos em andamento
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="painelConfig" class="tab-painel oculto">
+        <div class="secao">
+          <h2>Configuracoes de E-mail</h2>
+          <p class="dica">E-mail que recebe o PDF assinado apos a assinatura do colaborador.</p>
+          <div class="campo" style="max-width:420px;margin-top:16px;">
+            <label for="inputEmailRH">E-mail do RH</label>
+            <input type="email" id="inputEmailRH" placeholder="rh@empresa.com.br">
+          </div>
+          <div class="acoes" style="margin-top:12px;">
+            <button type="button" id="btnSalvarEmailRH" class="btn-primario">Salvar</button>
+          </div>
+          <div id="feedbackConfig" class="feedback oculto" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div id="painelTermos" class="tab-painel oculto">
+
+        <div class="termos-header">
+          <span id="termos-subtitulo" class="dica"></span>
+          <button class="btn-mini" id="btnAtualizar" onclick="carregarTermos()">Atualizar</button>
+        </div>
+
+        <div id="listaTermos">
+          <p style="color:#aaa;padding:20px 0;">Carregando...</p>
+        </div>
+
+      </div>
+
+    </div>
+
+    <div id="feedback" class="feedback oculto"></div>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

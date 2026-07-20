@@ -1,0 +1,313 @@
+// Camada de persistência: mantém todas as consultas SQLite e a migração
+// dos arquivos JSON legados isoladas das regras HTTP da aplicação.
+const fs = require('fs');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+
+const DATA_DIR = path.join(__dirname, 'data');
+const DB_PATH = path.join(DATA_DIR, 'termos.db');
+
+const ARQUIVO_PENDENTES = path.join(DATA_DIR, 'pendentes.json');
+const ARQUIVO_ASSINATURAS = path.join(DATA_DIR, 'assinaturas.json');
+const ARQUIVO_CONCLUIDOS = path.join(DATA_DIR, 'concluidos.json');
+
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+const db = new DatabaseSync(DB_PATH);
+
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  PRAGMA foreign_keys = ON;
+
+  CREATE TABLE IF NOT EXISTS pendentes (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS assinaturas (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    equipamentos_json TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS concluidos (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    equipamentos_json TEXT NOT NULL,
+    concluido_em TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS config (
+    chave TEXT PRIMARY KEY,
+    valor TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_pendentes_criado_em ON pendentes (criado_em DESC);
+  CREATE INDEX IF NOT EXISTS idx_assinaturas_criado_em ON assinaturas (criado_em DESC);
+  CREATE INDEX IF NOT EXISTS idx_concluidos_concluido_em ON concluidos (concluido_em DESC);
+`);
+
+const statements = {
+  insertPendente: db.prepare(`
+    INSERT OR REPLACE INTO pendentes (id, colaborador_json, criado_em)
+    VALUES (?, ?, ?)
+  `),
+  getPendente: db.prepare(`
+    SELECT id, colaborador_json, criado_em
+    FROM pendentes
+    WHERE id = ?
+  `),
+  deletePendente: db.prepare(`
+    DELETE FROM pendentes
+    WHERE id = ?
+  `),
+  listPendentes: db.prepare(`
+    SELECT id, colaborador_json, criado_em
+    FROM pendentes
+    ORDER BY datetime(criado_em) DESC
+  `),
+  insertAssinatura: db.prepare(`
+    INSERT OR REPLACE INTO assinaturas (id, colaborador_json, equipamentos_json, criado_em)
+    VALUES (?, ?, ?, ?)
+  `),
+  getAssinatura: db.prepare(`
+    SELECT id, colaborador_json, equipamentos_json, criado_em
+    FROM assinaturas
+    WHERE id = ?
+  `),
+  deleteAssinatura: db.prepare(`
+    DELETE FROM assinaturas
+    WHERE id = ?
+  `),
+  listAssinaturas: db.prepare(`
+    SELECT id, colaborador_json, equipamentos_json, criado_em
+    FROM assinaturas
+    ORDER BY datetime(criado_em) DESC
+  `),
+  insertConcluido: db.prepare(`
+    INSERT OR REPLACE INTO concluidos (id, colaborador_json, equipamentos_json, concluido_em)
+    VALUES (?, ?, ?, ?)
+  `),
+  listConcluidos: db.prepare(`
+    SELECT id, colaborador_json, equipamentos_json, concluido_em
+    FROM concluidos
+    ORDER BY datetime(concluido_em) DESC
+  `)
+};
+
+function lerJsonLegado(caminho) {
+  if (!fs.existsSync(caminho)) return {};
+
+  try {
+    return JSON.parse(fs.readFileSync(caminho, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function normalizarColaborador(colaborador = {}) {
+  return {
+    nome: String(colaborador.nome || '').trim(),
+    cargo: String(colaborador.cargo || '').trim(),
+    cpf: String(colaborador.cpf || '').trim(),
+    email: String(colaborador.email || '').trim(),
+    telefone: String(colaborador.telefone || '').trim(),
+    dataDocumento: String(colaborador.dataDocumento || '').trim()
+  };
+}
+
+function normalizarEquipamento(equipamento = {}) {
+  return {
+    descricao: String(equipamento.descricao || '').trim(),
+    patrimonio: String(equipamento.patrimonio || '').trim(),
+    marca: String(equipamento.marca || '').trim(),
+    modelo: String(equipamento.modelo || '').trim(),
+    condicao: String(equipamento.condicao || '').trim(),
+    observacao: String(equipamento.observacao || '').trim()
+  };
+}
+
+function mapPendente(row) {
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    criadoEm: row.criado_em
+  };
+}
+
+function mapAssinatura(row) {
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    equipamentos: JSON.parse(row.equipamentos_json),
+    criadoEm: row.criado_em
+  };
+}
+
+function mapConcluido(row) {
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    equipamentos: JSON.parse(row.equipamentos_json),
+    concluidoEm: row.concluido_em
+  };
+}
+
+function migrateLegacyData() {
+  const pendentes = lerJsonLegado(ARQUIVO_PENDENTES);
+  const assinaturas = lerJsonLegado(ARQUIVO_ASSINATURAS);
+  const concluidos = lerJsonLegado(ARQUIVO_CONCLUIDOS);
+
+  executarTransacao(() => {
+    for (const [id, item] of Object.entries(pendentes)) {
+      statements.insertPendente.run(
+        id,
+        JSON.stringify(normalizarColaborador(item.colaborador)),
+        item.criadoEm || new Date().toISOString()
+      );
+    }
+
+    for (const [id, item] of Object.entries(assinaturas)) {
+      statements.insertAssinatura.run(
+        id,
+        JSON.stringify(normalizarColaborador(item.colaborador)),
+        JSON.stringify((item.equipamentos || []).map(normalizarEquipamento)),
+        item.criadoEm || new Date().toISOString()
+      );
+    }
+
+    for (const [id, item] of Object.entries(concluidos)) {
+      statements.insertConcluido.run(
+        id,
+        JSON.stringify(normalizarColaborador(item.colaborador)),
+        JSON.stringify((item.equipamentos || []).map(normalizarEquipamento)),
+        item.concluidoEm || new Date().toISOString()
+      );
+    }
+  });
+}
+
+migrateLegacyData();
+
+function criarPendente({ id, colaborador, criadoEm }) {
+  statements.insertPendente.run(id, JSON.stringify(normalizarColaborador(colaborador)), criadoEm);
+  return buscarPendente(id);
+}
+
+function buscarPendente(id) {
+  return mapPendente(statements.getPendente.get(id));
+}
+
+function removerPendente(id) {
+  statements.deletePendente.run(id);
+}
+
+function listarPendentes() {
+  return statements.listPendentes.all().map(mapPendente);
+}
+
+function criarAssinatura({ id, colaborador, equipamentos, criadoEm }) {
+  statements.insertAssinatura.run(
+    id,
+    JSON.stringify(normalizarColaborador(colaborador)),
+    JSON.stringify((equipamentos || []).map(normalizarEquipamento)),
+    criadoEm
+  );
+  return buscarAssinatura(id);
+}
+
+function buscarAssinatura(id) {
+  return mapAssinatura(statements.getAssinatura.get(id));
+}
+
+function removerAssinatura(id) {
+  statements.deleteAssinatura.run(id);
+}
+
+function listarAssinaturas() {
+  return statements.listAssinaturas.all().map(mapAssinatura);
+}
+
+function concluirAssinatura({ id, colaborador, equipamentos, concluidoEm }) {
+  return executarTransacao(() => {
+    const assinatura = buscarAssinatura(id);
+
+    if (!assinatura) return null;
+
+    statements.insertConcluido.run(
+      id,
+      JSON.stringify(normalizarColaborador(colaborador)),
+      JSON.stringify((equipamentos || []).map(normalizarEquipamento)),
+      concluidoEm
+    );
+    statements.deleteAssinatura.run(id);
+
+    return {
+      id,
+      colaborador: normalizarColaborador(colaborador),
+      equipamentos: (equipamentos || []).map(normalizarEquipamento),
+      concluidoEm
+    };
+  });
+}
+
+function listarConcluidos() {
+  return statements.listConcluidos.all().map(mapConcluido);
+}
+
+function fecharBanco() {
+  db.close();
+}
+
+function executarTransacao(callback) {
+  db.exec('BEGIN IMMEDIATE');
+
+  try {
+    const resultado = callback();
+    db.exec('COMMIT');
+    return resultado;
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+const stmtGetConfig = db.prepare(`SELECT valor FROM config WHERE chave = ?`);
+const stmtSetConfig = db.prepare(`INSERT OR REPLACE INTO config (chave, valor) VALUES (?, ?)`);
+
+function getConfig(chave, padrao = '') {
+  const row = stmtGetConfig.get(chave);
+  return row ? row.valor : padrao;
+}
+
+function setConfig(chave, valor) {
+  stmtSetConfig.run(chave, String(valor));
+}
+
+module.exports = {
+  buscarAssinatura,
+  buscarPendente,
+  concluirAssinatura,
+  criarAssinatura,
+  criarPendente,
+  fecharBanco,
+  getConfig,
+  listarAssinaturas,
+  listarConcluidos,
+  listarPendentes,
+  normalizarColaborador,
+  normalizarEquipamento,
+  removerAssinatura,
+  removerPendente,
+  setConfig
+};

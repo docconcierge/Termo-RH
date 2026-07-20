@@ -1,0 +1,6 @@
+{
+  "ignore": ["data/*", ".env"],
+  "watch": ["server.js", "templates/", "public/"],
+  "ext": "js,ejs,html,css",
+  "delay": 1500
+}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 240">
+  <!-- Simbolo -->
+  <g transform="translate(0, 10) scale(0.2326)" fill="#5e93cc">
+    <rect x="225" y="30" width="130" height="800"/>
+    <rect x="30" y="363" width="325" height="134"/>
+    <path d="M 355 30 A 400 400 0 0 1 355 830 L 560 830 L 560 640 A 294 294 0 0 0 355 136 Z"/>
+  </g>
+  <!-- Texto Doc Concierge -->
+  <text x="225" y="100" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-size="86" fill="#222049" letter-spacing="-1">Doc</text>
+  <text x="225" y="202" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-size="86" fill="#222049" letter-spacing="-1">Concierge</text>
+</svg>

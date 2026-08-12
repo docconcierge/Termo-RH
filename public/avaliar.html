@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assinar Avaliação</title>
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    /* Estilos específicos da página de assinatura da avaliação */
+
+    .doc-preview-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    .doc-preview-wrapper {
+      border: 1px solid #d0d0d0;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 24px;
+      background: #fff;
+    }
+
+    .doc-preview {
+      width: 100%;
+      height: 520px;
+      border: none;
+      display: block;
+    }
+
+    .card-colaborador {
+      background: #f8f9ff;
+      border: 1px solid #e0e4f7;
+      border-radius: 8px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+    }
+
+    .card-colaborador h3 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .card-colaborador .nome {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a237e;
+    }
+
+    .card-colaborador .cargo {
+      font-size: 0.9rem;
+      color: #555;
+      margin-top: 2px;
+    }
+
+    .card-colaborador .periodo {
+      font-size: 0.85rem;
+      color: #777;
+      margin-top: 6px;
+    }
+
+    /* Área de assinatura */
+    .assinatura-area {
+      margin: 8px 0 14px 0;
+    }
+
+    .assinatura-area label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    #canvasAssinatura {
+      display: block;
+      width: 100%;
+      max-width: 560px;
+      height: 160px;
+      border: 2px dashed #9fa8da;
+      border-radius: 8px;
+      background: #fafbff;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    #canvasAssinatura.assinando {
+      border-color: #1a237e;
+      border-style: solid;
+    }
+
+    .instrucao {
+      font-size: 0.8rem;
+      color: #999;
+      margin-top: 6px;
+    }
+
+    .acoes-canvas {
+      display: flex;
+      gap: 10px;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .btn-limpar {
+      background: transparent;
+      color: #e53935;
+      border: 1px solid #ef9a9a;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .btn-limpar:hover { background: #ffebee; }
+
+    /* Checkbox de confirmação */
+    .confirmacao {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fffde7;
+      border: 1px solid #fff176;
+      border-radius: 6px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      font-size: 0.88rem;
+      color: #555;
+      cursor: pointer;
+    }
+
+    .confirmacao input[type="checkbox"] {
+      margin-top: 2px;
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- Carregando -->
+    <div id="telaCarregando" class="tela-central">
+      <p>Carregando avaliação...</p>
+    </div>
+
+    <!-- Erro / link inválido -->
+    <div id="telaErro" class="tela-central oculto">
+      <div class="erro-icone">✕</div>
+      <h2>Link inválido</h2>
+      <p id="msgErro"></p>
+    </div>
+
+    <!-- Formulário de assinatura -->
+    <div id="telaFormulario" class="oculto">
+
+      <header>
+        <img src="/logo.png" alt="Doc Concierge" class="header-logo-img">
+        <h1>Avaliação Semestral de Desempenho</h1>
+        <p>Leia a avaliação abaixo e assine para confirmar que teve ciência do conteúdo.</p>
+      </header>
+
+      <div class="form-wrapper">
+
+        <!-- Card com dados do colaborador -->
+        <div class="card-colaborador">
+          <h3>Você está assinando como</h3>
+          <div class="nome" id="colNome"></div>
+          <div class="cargo" id="colCargo"></div>
+          <div class="periodo" id="colPeriodo"></div>
+        </div>
+
+        <!-- Documento completo para leitura -->
+        <div class="doc-preview-label">
+          Leia o documento abaixo antes de assinar:
+        </div>
+        <div class="doc-preview-wrapper">
+          <iframe id="iframeDoc" class="doc-preview" title="Documento de avaliação"></iframe>
+        </div>
+
+        <!-- Canvas de assinatura -->
+        <div class="assinatura-area">
+          <label>Assine abaixo com o mouse ou o dedo:</label>
+          <canvas id="canvasAssinatura"></canvas>
+          <p class="instrucao">Use o mouse (desktop) ou o dedo (celular/tablet) para assinar.</p>
+          <div class="acoes-canvas">
+            <button type="button" class="btn-limpar" id="btnLimpar">Limpar</button>
+          </div>
+        </div>
+
+        <!-- Confirmação de leitura -->
+        <label class="confirmacao">
+          <input type="checkbox" id="chkConfirmar">
+          <span>
+            Declaro que li e estou ciente do conteúdo desta
+            <strong>Avaliação Semestral de Desempenho</strong> e que a assinatura
+            acima representa a confirmação de que fui informado(a) sobre a avaliação.
+          </span>
+        </label>
+
+        <!-- Botão principal -->
+        <div class="acoes">
+          <button type="button" id="btnAssinar" class="btn-primario">
+            Confirmar e Assinar
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Sucesso -->
+    <div id="telaSucesso" class="tela-central oculto">
+      <div class="sucesso-icone">✓</div>
+      <h2>Avaliação assinada!</h2>
+      <p>Sua assinatura foi registrada com sucesso.</p>
+      <p>O download do PDF assinado deve iniciar automaticamente. O RH também recebeu uma cópia, e você receberá a sua por e-mail.</p>
+    </div>
+
+    <div id="feedback" class="feedback oculto"></div>
+
+  </div>
+
+  <script src="/avaliar.js"></script>
+</body>
+</html>

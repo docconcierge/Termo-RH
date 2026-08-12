@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; font-size: 11pt; color: #000; }
+    .cabecalho { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+    .divisor { border-top: 1px solid #aaa; margin: 8px 0 28px 0; }
+    h1 { text-align: center; font-size: 13pt; font-weight: bold; margin-bottom: 6px; }
+    h2 { font-size: 11pt; font-weight: bold; margin-bottom: 10px; }
+    .subtitulo { text-align: center; font-size: 10pt; color: #555; margin-bottom: 24px; }
+    p { line-height: 1.6; margin-bottom: 14px; text-align: justify; }
+    .campo-sublinhado { border-bottom: 1px solid #000; padding-bottom: 3px; margin-bottom: 12px; display: flex; align-items: baseline; gap: 8px; }
+    .campo-sublinhado .rotulo { font-weight: bold; white-space: nowrap; }
+    .campo-sublinhado .valor { flex: 1; }
+    .linha-dupla { display: flex; gap: 30px; }
+    .linha-tripla { display: flex; gap: 30px; }
+    .linha-dupla .campo-sublinhado,
+    .linha-tripla .campo-sublinhado { flex: 1; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 24px 0; }
+    table th {
+      border: 1px solid #000;
+      padding: 7px 6px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 10pt;
+      background: #f2f2f2;
+    }
+    table td {
+      border: 1px solid #000;
+      padding: 7px 6px;
+      text-align: left;
+      font-size: 10pt;
+    }
+    table td.centro { text-align: center; }
+    .bloco-texto { margin-bottom: 20px; }
+    .bloco-texto h2 { margin-bottom: 6px; }
+    .bloco-texto p { margin-bottom: 0; }
+    .assinaturas { margin-top: 40px; display: flex; justify-content: space-between; gap: 40px; }
+    .assinatura { flex: 1; text-align: center; }
+    .img-assinatura { max-height: 60px; max-width: 240px; display: block; margin: 0 auto 4px auto; }
+    .linha { border-bottom: 1px solid #000; margin-bottom: 6px; }
+  </style>
+</head>
+<body>
+<div>
+  <div class="cabecalho">
+    <img src="http://localhost:3000/logo.png" style="height:52px;width:auto;" alt="Doc Concierge">
+  </div>
+
+  <div class="divisor"></div>
+
+  <h1>AVALIACAO SEMESTRAL DE DESEMPENHO</h1>
+  <p class="subtitulo"><%= periodo %></p>
+
+  <h2>IDENTIFICACAO DO COLABORADOR</h2>
+
+  <div class="campo-sublinhado">
+    <span class="rotulo">Nome:</span>
+    <span class="valor"><%= colaborador.nome %></span>
+  </div>
+
+  <div class="linha-dupla">
+    <div class="campo-sublinhado">
+      <span class="rotulo">Cargo:</span>
+      <span class="valor"><%= colaborador.cargo %></span>
+    </div>
+    <div class="campo-sublinhado">
+      <span class="rotulo">Avaliado(a) por:</span>
+      <span class="valor"><%= avaliadoPor %></span>
+    </div>
+  </div>
+
+  <br>
+
+  <h2>CRITERIOS AVALIADOS</h2>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 32%;">CRITERIO</th>
+        <th style="width: 14%;">NOTA</th>
+        <th>COMENTARIO</th>
+      </tr>
+    </thead>
+    <tbody>
+      <%
+        var ROTULOS_NOTA = ['', 'Insatisfatorio', 'Regular', 'Bom', 'Muito Bom', 'Excelente'];
+      %>
+      <% criterios.forEach(function(c) { %>
+        <tr>
+          <td><%= c.nome %></td>
+          <td class="centro"><%= c.nota %>/5 - <%= ROTULOS_NOTA[c.nota] || '' %></td>
+          <td><%= c.comentario || '' %></td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+
+  <% if (pontosFortes) { %>
+    <div class="bloco-texto">
+      <h2>PONTOS FORTES</h2>
+      <p><%= pontosFortes %></p>
+    </div>
+  <% } %>
+
+  <% if (pontosMelhoria) { %>
+    <div class="bloco-texto">
+      <h2>PONTOS DE MELHORIA</h2>
+      <p><%= pontosMelhoria %></p>
+    </div>
+  <% } %>
+
+  <% if (observacoes) { %>
+    <div class="bloco-texto">
+      <h2>OBSERVACOES / METAS</h2>
+      <p><%= observacoes %></p>
+    </div>
+  <% } %>
+
+  <p>Sao Paulo, <%= dataAtual %>.</p>
+
+  <div class="assinaturas">
+    <div class="assinatura">
+      <% if (assinatura) { %>
+        <img src="<%= assinatura %>" class="img-assinatura">
+      <% } %>
+      <div class="linha"></div>
+      <p style="margin-bottom:0;">Assinatura do(a) Colaborador(a)<br><%= colaborador.nome %></p>
+    </div>
+    <div class="assinatura">
+      <div class="linha" style="margin-top: 60px;"></div>
+      <p style="margin-bottom:0;">Assinatura do(a) Avaliador(a)<br><%= avaliadoPor %></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

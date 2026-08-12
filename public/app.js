@@ -66,12 +66,14 @@ function novoColaborador() {
 
 document.getElementById('tabNovo').addEventListener('click', () => ativarTab('novo'));
 document.getElementById('tabTermos').addEventListener('click', () => ativarTab('termos'));
+document.getElementById('tabAvaliacoes').addEventListener('click', () => ativarTab('avaliacoes'));
 document.getElementById('tabConfig').addEventListener('click', () => ativarTab('config'));
 
 function ativarTab(nome) {
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('ativo'));
   document.getElementById('painelNovo').classList.add('oculto');
   document.getElementById('painelTermos').classList.add('oculto');
+  document.getElementById('painelAvaliacoes').classList.add('oculto');
   document.getElementById('painelConfig').classList.add('oculto');
 
   if (nome === 'novo') {
@@ -81,6 +83,10 @@ function ativarTab(nome) {
     document.getElementById('tabTermos').classList.add('ativo');
     document.getElementById('painelTermos').classList.remove('oculto');
     carregarTermos();
+  } else if (nome === 'avaliacoes') {
+    document.getElementById('tabAvaliacoes').classList.add('ativo');
+    document.getElementById('painelAvaliacoes').classList.remove('oculto');
+    carregarContadorAvaliacoes();
   } else {
     document.getElementById('tabConfig').classList.add('ativo');
     document.getElementById('painelConfig').classList.remove('oculto');
@@ -248,6 +254,270 @@ document.getElementById('telefone').addEventListener('input', function () {
   v = v.replace(/(\d{5})(\d{1,4})$/, '$1-$2');
   this.value = v;
 });
+
+document.getElementById('avCpf').addEventListener('input', function () {
+  let v = this.value.replace(/\D/g, '').substring(0, 11);
+  v = v.replace(/(\d{3})(\d)/, '$1.$2');
+  v = v.replace(/(\d{3})(\d)/, '$1.$2');
+  v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+  this.value = v;
+});
+
+// ==============================
+// Avaliação Semestral
+// ==============================
+
+document.getElementById('avAno').value = new Date().getFullYear();
+
+const CRITERIOS_PADRAO = [
+  'Pontualidade e Assiduidade',
+  'Qualidade do Trabalho',
+  'Produtividade',
+  'Trabalho em Equipe',
+  'Comunicação',
+  'Proatividade',
+  'Conhecimento Técnico',
+  'Cumprimento de Prazos',
+  'Relacionamento Interpessoal',
+  'Outro'
+];
+
+function adicionarCriterio() {
+  const tbody = document.getElementById('corpoTabelaCriterios');
+  const tr = document.createElement('tr');
+
+  const opcoes = CRITERIOS_PADRAO
+    .map(c => `<option value="${escHtml(c)}">${escHtml(c)}</option>`)
+    .join('');
+
+  tr.innerHTML = `
+    <td>
+      <select class="inp-criterio-nome" required>
+        <option value="">Selecione...</option>
+        ${opcoes}
+      </select>
+    </td>
+    <td>
+      <select class="inp-criterio-nota" required>
+        <option value="">Nota</option>
+        <option value="1">1 - Insatisfatório</option>
+        <option value="2">2 - Regular</option>
+        <option value="3">3 - Bom</option>
+        <option value="4">4 - Muito Bom</option>
+        <option value="5">5 - Excelente</option>
+      </select>
+    </td>
+    <td>
+      <input type="text" class="inp-criterio-comentario" placeholder="Comentário (opcional)">
+    </td>
+    <td>
+      <button type="button" class="btn-remover" onclick="this.closest('tr').remove()" title="Remover">
+        X
+      </button>
+    </td>
+  `;
+
+  tbody.appendChild(tr);
+}
+
+document.getElementById('btnAdicionarCriterio').addEventListener('click', adicionarCriterio);
+adicionarCriterio();
+
+document.getElementById('subtabNovaAvaliacao').addEventListener('click', () => ativarSubtabAvaliacoes('nova'));
+document.getElementById('subtabListaAvaliacoes').addEventListener('click', () => ativarSubtabAvaliacoes('lista'));
+
+function ativarSubtabAvaliacoes(nome) {
+  document.getElementById('subtabNovaAvaliacao').classList.toggle('ativo', nome === 'nova');
+  document.getElementById('subtabListaAvaliacoes').classList.toggle('ativo', nome === 'lista');
+  document.getElementById('painelNovaAvaliacao').classList.toggle('oculto', nome !== 'nova');
+  document.getElementById('painelListaAvaliacoes').classList.toggle('oculto', nome !== 'lista');
+
+  if (nome === 'lista') carregarAvaliacoes();
+}
+
+document.getElementById('formularioAvaliacao').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const btnEnviar = document.getElementById('btnEnviarAvaliacao');
+
+  const colaborador = {
+    nome: campo('avNome'),
+    cargo: campo('avCargo'),
+    email: campo('avEmail'),
+    cpf: campo('avCpf')
+  };
+
+  const semestre = document.getElementById('avSemestre').value;
+  const ano = campo('avAno');
+  const periodo = ano ? `${semestre} de ${ano}` : semestre;
+  const avaliadoPor = campo('avAvaliadoPor');
+
+  const criterios = [];
+  document.querySelectorAll('#corpoTabelaCriterios tr').forEach(linha => {
+    const nome = linha.querySelector('.inp-criterio-nome').value;
+    const nota = linha.querySelector('.inp-criterio-nota').value;
+    if (!nome || !nota) return;
+
+    criterios.push({
+      nome,
+      nota: Number(nota),
+      comentario: linha.querySelector('.inp-criterio-comentario').value.trim()
+    });
+  });
+
+  if (!colaborador.nome || !colaborador.cargo || !colaborador.email) {
+    mostrarFeedback('erro', 'Preencha nome, cargo e e-mail do colaborador.');
+    return;
+  }
+  if (!ano || !avaliadoPor) {
+    mostrarFeedback('erro', 'Preencha o ano e quem esta realizando a avaliacao.');
+    return;
+  }
+  if (criterios.length === 0) {
+    mostrarFeedback('erro', 'Adicione pelo menos um criterio com nota.');
+    return;
+  }
+
+  btnEnviar.disabled = true;
+  btnEnviar.textContent = 'Enviando...';
+  ocultarFeedback();
+
+  try {
+    const dados = await fetchJson('/criar-avaliacao', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        colaborador,
+        periodo,
+        avaliadoPor,
+        criterios,
+        pontosFortes: campo('avPontosFortes'),
+        pontosMelhoria: campo('avPontosMelhoria'),
+        observacoes: campo('avObservacoes')
+      })
+    });
+
+    document.getElementById('formularioAvaliacao').classList.add('oculto');
+    document.getElementById('msgColaboradorAvaliacao').textContent = `Colaborador: ${dados.nomeColaborador}`;
+    document.getElementById('linkAvaliacaoGerado').value = dados.link;
+    document.getElementById('telaSucessoAvaliacao').classList.remove('oculto');
+    carregarContadorAvaliacoes();
+  } catch (error) {
+    mostrarFeedback('erro', error.message);
+  } finally {
+    btnEnviar.disabled = false;
+    btnEnviar.textContent = 'Enviar Avaliação para o Colaborador';
+  }
+});
+
+function novaAvaliacao() {
+  document.getElementById('formularioAvaliacao').reset();
+  document.getElementById('avAno').value = new Date().getFullYear();
+  document.getElementById('corpoTabelaCriterios').innerHTML = '';
+  adicionarCriterio();
+  document.getElementById('formularioAvaliacao').classList.remove('oculto');
+  document.getElementById('telaSucessoAvaliacao').classList.add('oculto');
+  ocultarFeedback();
+  document.getElementById('avNome').focus();
+}
+
+function copiarLinkAvaliacao() {
+  const input = document.getElementById('linkAvaliacaoGerado');
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    const msg = document.getElementById('msgCopiarAvaliacao');
+    msg.classList.remove('oculto');
+    setTimeout(() => msg.classList.add('oculto'), 2000);
+  });
+}
+
+async function carregarContadorAvaliacoes() {
+  try {
+    const pendentes = await fetchJson('/api/avaliacoes-lista');
+    const contador = document.getElementById('contadorAvaliacoes');
+    contador.textContent = pendentes.length > 0 ? String(pendentes.length) : '';
+    document.getElementById('contadorAvaliacoesPendentes').textContent = contador.textContent;
+  } catch {}
+}
+
+async function carregarAvaliacoes() {
+  const lista = document.getElementById('listaAvaliacoes');
+  lista.innerHTML = '<p style="color:#aaa;padding:20px 0 8px 0;">Carregando...</p>';
+
+  try {
+    const [pendentes, concluidas] = await Promise.all([
+      fetchJson('/api/avaliacoes-lista'),
+      fetchJson('/api/avaliacoes-concluidas-lista')
+    ]);
+    const total = pendentes.length + concluidas.length;
+
+    const contador = document.getElementById('contadorAvaliacoes');
+    contador.textContent = pendentes.length > 0 ? String(pendentes.length) : '';
+    document.getElementById('contadorAvaliacoesPendentes').textContent = contador.textContent;
+
+    document.getElementById('avaliacoes-subtitulo').textContent =
+      total === 0 ? 'Nenhuma avaliacao registrada.' :
+      `${pendentes.length} aguardando assinatura · ${concluidas.length} concluida${concluidas.length !== 1 ? 's' : ''}`;
+
+    if (total === 0) {
+      lista.innerHTML = `
+        <div class="estado-vazio">
+          <div class="vazio-icone">Lista</div>
+          <p>Nenhuma avaliacao registrada ainda.</p>
+          <p style="margin-top:6px;font-size:0.82rem;">Crie uma nova avaliacao na aba "+ Nova Avaliação".</p>
+        </div>`;
+      return;
+    }
+
+    let html = '';
+
+    if (pendentes.length > 0) {
+      html += `<div class="secao-termos">
+        <h3>Aguardando assinatura do colaborador <span class="badge-status badge-assinatura">${pendentes.length}</span></h3>`;
+
+      pendentes.forEach(item => {
+        const link = `${location.origin}/avaliar/${item.id}`;
+        html += `
+          <div class="termo-card">
+            <div class="termo-card-info">
+              <div class="termo-card-nome">${escHtml(item.colaborador.nome)}</div>
+              <div class="termo-card-cargo">${escHtml(item.colaborador.cargo)} · ${escHtml(item.periodo)}</div>
+              <div class="termo-card-meta">Avaliado por: ${escHtml(item.avaliadoPor)} · Criado em: ${formatarDataCurta(item.criadoEm)}</div>
+            </div>
+            <div class="termo-card-lado">
+              <span class="badge-status badge-assinatura">Aguardando Assinatura</span>
+              <button class="btn-mini" data-link="${escHtml(link)}" onclick="copiarMini(this)">Copiar link</button>
+            </div>
+          </div>`;
+      });
+      html += '</div>';
+    }
+
+    if (concluidas.length > 0) {
+      html += `<div class="secao-termos">
+        <h3>Avaliacoes assinadas <span class="badge-status badge-concluido">${concluidas.length}</span></h3>`;
+
+      concluidas.forEach(item => {
+        html += `
+          <div class="termo-card">
+            <div class="termo-card-info">
+              <div class="termo-card-nome">${escHtml(item.colaborador.nome)}</div>
+              <div class="termo-card-cargo">${escHtml(item.colaborador.cargo)} · ${escHtml(item.periodo)}</div>
+              <div class="termo-card-meta">Avaliado por: ${escHtml(item.avaliadoPor)} · Assinado em: ${formatarDataCurta(item.concluidoEm)}</div>
+            </div>
+            <div class="termo-card-lado">
+              <span class="badge-status badge-concluido">Assinado</span>
+            </div>
+          </div>`;
+      });
+      html += '</div>';
+    }
+
+    lista.innerHTML = html;
+  } catch {
+    lista.innerHTML = '<p style="color:#e53935;padding:20px 0;">Erro ao carregar. Verifique a conexao.</p>';
+  }
+}
 
 function campo(id) {
   return document.getElementById(id).value.trim();

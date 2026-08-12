@@ -9,16 +9,22 @@ const path = require('path');
 const crypto = require('crypto');
 const {
   buscarAssinatura,
+  buscarAvaliacao,
   buscarPendente,
   concluirAssinatura,
+  concluirAvaliacao,
   criarAssinatura,
+  criarAvaliacao,
   criarPendente,
   fecharBanco,
   getConfig,
   listarAssinaturas,
+  listarAvaliacoes,
+  listarAvaliacoesConcluidas,
   listarConcluidos,
   listarPendentes,
   normalizarColaborador,
+  normalizarCriterioAvaliacao,
   normalizarEquipamento,
   removerPendente,
   setConfig
@@ -239,6 +245,179 @@ app.post('/confirmar-assinatura/:id', async (req, res) => {
 });
 
 // ============================================================
+// AVALIACAO SEMESTRAL
+// POST /criar-avaliacao
+// RH preenche a avaliacao completa e envia o link de revisao e
+// assinatura para o colaborador.
+// ============================================================
+app.post('/criar-avaliacao', async (req, res) => {
+  try {
+    const colaborador = normalizarColaborador(req.body?.colaborador);
+    const periodo = String(req.body?.periodo || '').trim();
+    const avaliadoPor = String(req.body?.avaliadoPor || '').trim();
+    const criterios = Array.isArray(req.body?.criterios)
+      ? req.body.criterios.map(normalizarCriterioAvaliacao).filter(c => c.nome && c.nota > 0)
+      : [];
+    const pontosFortes = String(req.body?.pontosFortes || '').trim();
+    const pontosMelhoria = String(req.body?.pontosMelhoria || '').trim();
+    const observacoes = String(req.body?.observacoes || '').trim();
+
+    if (!colaborador.nome || !colaborador.cargo || !colaborador.email) {
+      return res.status(400).json({ erro: 'Preencha nome, cargo e e-mail do colaborador.' });
+    }
+    if (!periodo) {
+      return res.status(400).json({ erro: 'Informe o periodo da avaliacao.' });
+    }
+    if (!avaliadoPor) {
+      return res.status(400).json({ erro: 'Informe quem esta realizando a avaliacao.' });
+    }
+    if (criterios.length === 0) {
+      return res.status(400).json({ erro: 'Adicione pelo menos um criterio avaliado com nota.' });
+    }
+
+    const id = crypto.randomUUID();
+    criarAvaliacao({
+      id,
+      colaborador,
+      periodo,
+      avaliadoPor,
+      criterios,
+      pontosFortes,
+      pontosMelhoria,
+      observacoes,
+      criadoEm: new Date().toISOString()
+    });
+
+    const host = `${req.protocol}://${req.get('host')}`;
+    const link = `${host}/avaliar/${id}`;
+
+    res.json({ sucesso: true, link, nomeColaborador: colaborador.nome });
+
+    enviarEmailAvaliacao(colaborador, link).catch(err =>
+      console.warn('Aviso: falha ao enviar e-mail de avaliacao:', err.message)
+    );
+  } catch (error) {
+    console.error('Erro em /criar-avaliacao:', error.message);
+    res.status(500).json({ erro: error.message });
+  }
+});
+
+// ============================================================
+// GET /api/avaliacao/:id
+// Retorna os dados para a pagina de assinatura da avaliacao.
+// ============================================================
+app.get('/api/avaliacao/:id', (req, res) => {
+  try {
+    const item = obterAvaliacaoValida(req.params.id);
+
+    res.json({
+      colaborador: item.colaborador,
+      periodo: item.periodo,
+      avaliadoPor: item.avaliadoPor,
+      criterios: item.criterios
+    });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).json({ erro: error.message });
+  }
+});
+
+// ============================================================
+// GET /api/avaliacao/:id/documento
+// Retorna o HTML do documento de avaliacao para exibir na pagina
+// de assinatura.
+// ============================================================
+app.get('/api/avaliacao/:id/documento', async (req, res) => {
+  try {
+    const item = obterAvaliacaoValida(req.params.id);
+
+    const html = await ejs.renderFile(
+      path.join(__dirname, 'templates', 'avaliacao.ejs'),
+      {
+        colaborador: item.colaborador,
+        periodo: item.periodo,
+        avaliadoPor: item.avaliadoPor,
+        criterios: item.criterios,
+        pontosFortes: item.pontosFortes,
+        pontosMelhoria: item.pontosMelhoria,
+        observacoes: item.observacoes,
+        empresa: dadosEmpresa(),
+        dataAtual: dataDoDocumento(item.colaborador),
+        assinatura: null
+      }
+    );
+
+    res.send(html);
+  } catch (error) {
+    const status = error.statusCode || 500;
+    res.status(status).send(error.message || 'Erro ao carregar o documento.');
+  }
+});
+
+// ============================================================
+// POST /confirmar-avaliacao/:id
+// Recebe a assinatura do colaborador, gera o PDF final e envia
+// para o RH com copia ao colaborador.
+// ============================================================
+app.post('/confirmar-avaliacao/:id', async (req, res) => {
+  try {
+    const assinaturaImagem = req.body?.assinaturaImagem;
+    const id = req.params.id;
+
+    if (!assinaturaImagem) {
+      return res.status(400).json({ erro: 'Nenhuma assinatura recebida.' });
+    }
+
+    const item = obterAvaliacaoValida(id);
+    const { colaborador, periodo, avaliadoPor, criterios, pontosFortes, pontosMelhoria, observacoes } = item;
+    const empresa = dadosEmpresa();
+
+    const pdfAssinado = await gerarPDFAvaliacao({
+      colaborador,
+      periodo,
+      avaliadoPor,
+      criterios,
+      pontosFortes,
+      pontosMelhoria,
+      observacoes,
+      empresa,
+      assinatura: assinaturaImagem
+    });
+
+    const nomeArquivo = `Avaliacao_${nomeArquivoSeguro(colaborador.nome)}.pdf`;
+
+    await enviarEmailAvaliacaoAssinada(colaborador, pdfAssinado, nomeArquivo);
+
+    const concluido = concluirAvaliacao({
+      id,
+      colaborador,
+      periodo,
+      avaliadoPor,
+      criterios,
+      pontosFortes,
+      pontosMelhoria,
+      observacoes,
+      concluidoEm: new Date().toISOString()
+    });
+
+    if (!concluido) {
+      return res.status(409).json({ erro: 'Esta avaliacao ja foi processada em outra solicitacao.' });
+    }
+
+    res.json({
+      sucesso: true,
+      mensagem: 'Avaliacao assinada com sucesso!',
+      pdf: pdfAssinado.toString('base64'),
+      nomeArquivo
+    });
+  } catch (error) {
+    const status = error.statusCode || 500;
+    console.error('Erro em /confirmar-avaliacao:', error.message);
+    res.status(status).json({ erro: error.message });
+  }
+});
+
+// ============================================================
 // Listagens
 // ============================================================
 app.get('/api/pendentes-lista', (req, res) => {
@@ -251,6 +430,14 @@ app.get('/api/assinaturas-lista', (req, res) => {
 
 app.get('/api/concluidos-lista', (req, res) => {
   res.json(listarConcluidos());
+});
+
+app.get('/api/avaliacoes-lista', (req, res) => {
+  res.json(listarAvaliacoes());
+});
+
+app.get('/api/avaliacoes-concluidas-lista', (req, res) => {
+  res.json(listarAvaliacoesConcluidas());
 });
 
 app.get('/api/config/emails', (req, res) => {
@@ -285,6 +472,7 @@ app.get('/ti-painel.html', (req, res) => res.sendFile(path.join(__dirname, 'publ
 app.get('/ti/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ti.html')));
 app.get('/ti.html', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ti.html')));
 app.get('/assinar/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'assinar.html')));
+app.get('/avaliar/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'avaliar.html')));
 
 // ============================================================
 // GET /preview - abre o template no navegador com dados ficticios
@@ -319,6 +507,45 @@ async function gerarPDF({ colaborador, equipamentos, empresa, assinatura }) {
   const html = await ejs.renderFile(
     path.join(__dirname, 'templates', 'termos.ejs'),
     { colaborador, equipamentos, empresa, dataAtual: dataDoDocumento(colaborador), assinatura }
+  );
+
+  let browser;
+
+  try {
+    browser = await puppeteer.launch({
+      headless: true,
+      args: ['--no-sandbox', '--disable-setuid-sandbox']
+    });
+    const page = await browser.newPage();
+    await page.setContent(html, { waitUntil: 'networkidle0' });
+    const pdf = await page.pdf({
+      format: 'A4',
+      printBackground: true,
+      margin: { top: '20mm', bottom: '20mm', left: '20mm', right: '20mm' }
+    });
+    return Buffer.from(pdf);
+  } finally {
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+  }
+}
+
+async function gerarPDFAvaliacao({ colaborador, periodo, avaliadoPor, criterios, pontosFortes, pontosMelhoria, observacoes, empresa, assinatura }) {
+  const html = await ejs.renderFile(
+    path.join(__dirname, 'templates', 'avaliacao.ejs'),
+    {
+      colaborador,
+      periodo,
+      avaliadoPor,
+      criterios,
+      pontosFortes,
+      pontosMelhoria,
+      observacoes,
+      empresa,
+      dataAtual: dataDoDocumento(colaborador),
+      assinatura
+    }
   );
 
   let browser;
@@ -536,6 +763,38 @@ async function enviarEmailAssinatura(colaborador, link) {
   });
 }
 
+async function enviarEmailAvaliacao(colaborador, link) {
+  await criarTransporter().sendMail({
+    from: `"${process.env.REMETENTE_NOME || 'RH'}" <${process.env.SMTP_USER}>`,
+    to: colaborador.email,
+    subject: 'Avaliacao Semestral de Desempenho - Assinatura Necessaria',
+    html: `
+      <p>Ola, <strong>${colaborador.nome}</strong>.</p>
+      <p>Sua <strong>Avaliacao Semestral de Desempenho</strong> esta disponivel para leitura e assinatura.</p>
+      <p>Clique no botao abaixo, leia o documento e assine digitalmente.</p><br>
+      <a href="${link}" style="background:#1a237e;color:#fff;padding:14px 28px;border-radius:6px;text-decoration:none;font-weight:bold;font-size:15px;">
+        Ver e Assinar Avaliacao
+      </a><br><br>
+      <small>Link valido por ${EXPIRACAO_DIAS} dias. Link: ${link}</small>
+    `
+  });
+}
+
+async function enviarEmailAvaliacaoAssinada(colaborador, pdfBuffer, nomeArquivo) {
+  const emailRH = getConfig('email_rh', process.env.EMAIL_RH || '');
+  await criarTransporter().sendMail({
+    from: `"${process.env.REMETENTE_NOME || 'RH'}" <${process.env.SMTP_USER}>`,
+    to: emailRH,
+    cc: colaborador.email,
+    subject: `Avaliacao Semestral Assinada - ${colaborador.nome}`,
+    html: `
+      <p><strong>${colaborador.nome}</strong> assinou a Avaliacao Semestral de Desempenho.</p>
+      <p>O documento assinado segue em anexo.</p>
+    `,
+    attachments: [{ filename: nomeArquivo, content: pdfBuffer, contentType: 'application/pdf' }]
+  });
+}
+
 async function enviarEmailAssinado(colaborador, pdfBuffer, nomeArquivo) {
   const emailRH = getConfig('email_rh', process.env.EMAIL_RH || '');
   await criarTransporter().sendMail({
@@ -588,6 +847,25 @@ function obterAssinaturaValida(id) {
   const dias = (Date.now() - new Date(item.criadoEm).getTime()) / (1000 * 60 * 60 * 24);
   if (dias > EXPIRACAO_DIAS) {
     const erro = new Error(`Este link expirou. Links de assinatura sao validos por ${EXPIRACAO_DIAS} dias.`);
+    erro.statusCode = 410;
+    throw erro;
+  }
+
+  return item;
+}
+
+function obterAvaliacaoValida(id) {
+  const item = buscarAvaliacao(id);
+
+  if (!item) {
+    const erro = new Error('Este link de avaliacao nao existe ou ja foi utilizado.');
+    erro.statusCode = 404;
+    throw erro;
+  }
+
+  const dias = (Date.now() - new Date(item.criadoEm).getTime()) / (1000 * 60 * 60 * 24);
+  if (dias > EXPIRACAO_DIAS) {
+    const erro = new Error(`Este link expirou. Links de avaliacao sao validos por ${EXPIRACAO_DIAS} dias.`);
     erro.statusCode = 410;
     throw erro;
   }

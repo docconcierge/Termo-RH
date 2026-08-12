@@ -46,9 +46,35 @@ db.exec(`
     valor TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS avaliacoes (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    periodo TEXT NOT NULL,
+    avaliado_por TEXT NOT NULL,
+    criterios_json TEXT NOT NULL,
+    pontos_fortes TEXT NOT NULL,
+    pontos_melhoria TEXT NOT NULL,
+    observacoes TEXT NOT NULL,
+    criado_em TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS avaliacoes_concluidas (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    periodo TEXT NOT NULL,
+    avaliado_por TEXT NOT NULL,
+    criterios_json TEXT NOT NULL,
+    pontos_fortes TEXT NOT NULL,
+    pontos_melhoria TEXT NOT NULL,
+    observacoes TEXT NOT NULL,
+    concluido_em TEXT NOT NULL
+  );
+
   CREATE INDEX IF NOT EXISTS idx_pendentes_criado_em ON pendentes (criado_em DESC);
   CREATE INDEX IF NOT EXISTS idx_assinaturas_criado_em ON assinaturas (criado_em DESC);
   CREATE INDEX IF NOT EXISTS idx_concluidos_concluido_em ON concluidos (concluido_em DESC);
+  CREATE INDEX IF NOT EXISTS idx_avaliacoes_criado_em ON avaliacoes (criado_em DESC);
+  CREATE INDEX IF NOT EXISTS idx_avaliacoes_concluidas_concluido_em ON avaliacoes_concluidas (concluido_em DESC);
 `);
 
 const statements = {
@@ -96,6 +122,35 @@ const statements = {
     SELECT id, colaborador_json, equipamentos_json, concluido_em
     FROM concluidos
     ORDER BY datetime(concluido_em) DESC
+  `),
+  insertAvaliacao: db.prepare(`
+    INSERT OR REPLACE INTO avaliacoes
+      (id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, criado_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `),
+  getAvaliacao: db.prepare(`
+    SELECT id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, criado_em
+    FROM avaliacoes
+    WHERE id = ?
+  `),
+  deleteAvaliacao: db.prepare(`
+    DELETE FROM avaliacoes
+    WHERE id = ?
+  `),
+  listAvaliacoes: db.prepare(`
+    SELECT id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, criado_em
+    FROM avaliacoes
+    ORDER BY datetime(criado_em) DESC
+  `),
+  insertAvaliacaoConcluida: db.prepare(`
+    INSERT OR REPLACE INTO avaliacoes_concluidas
+      (id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, concluido_em)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `),
+  listAvaliacoesConcluidas: db.prepare(`
+    SELECT id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, concluido_em
+    FROM avaliacoes_concluidas
+    ORDER BY datetime(concluido_em) DESC
   `)
 };
 
@@ -131,6 +186,16 @@ function normalizarEquipamento(equipamento = {}) {
   };
 }
 
+function normalizarCriterioAvaliacao(criterio = {}) {
+  const nota = Number(criterio.nota);
+
+  return {
+    nome: String(criterio.nome || '').trim(),
+    nota: Number.isFinite(nota) ? Math.min(5, Math.max(1, Math.round(nota))) : 0,
+    comentario: String(criterio.comentario || '').trim()
+  };
+}
+
 function mapPendente(row) {
   if (!row) return null;
 
@@ -159,6 +224,38 @@ function mapConcluido(row) {
     id: row.id,
     colaborador: JSON.parse(row.colaborador_json),
     equipamentos: JSON.parse(row.equipamentos_json),
+    concluidoEm: row.concluido_em
+  };
+}
+
+function mapAvaliacao(row) {
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    periodo: row.periodo,
+    avaliadoPor: row.avaliado_por,
+    criterios: JSON.parse(row.criterios_json),
+    pontosFortes: row.pontos_fortes,
+    pontosMelhoria: row.pontos_melhoria,
+    observacoes: row.observacoes,
+    criadoEm: row.criado_em
+  };
+}
+
+function mapAvaliacaoConcluida(row) {
+  if (!row) return null;
+
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    periodo: row.periodo,
+    avaliadoPor: row.avaliado_por,
+    criterios: JSON.parse(row.criterios_json),
+    pontosFortes: row.pontos_fortes,
+    pontosMelhoria: row.pontos_melhoria,
+    observacoes: row.observacoes,
     concluidoEm: row.concluido_em
   };
 }
@@ -265,6 +362,66 @@ function listarConcluidos() {
   return statements.listConcluidos.all().map(mapConcluido);
 }
 
+function criarAvaliacao({ id, colaborador, periodo, avaliadoPor, criterios, pontosFortes, pontosMelhoria, observacoes, criadoEm }) {
+  statements.insertAvaliacao.run(
+    id,
+    JSON.stringify(normalizarColaborador(colaborador)),
+    String(periodo || '').trim(),
+    String(avaliadoPor || '').trim(),
+    JSON.stringify((criterios || []).map(normalizarCriterioAvaliacao)),
+    String(pontosFortes || '').trim(),
+    String(pontosMelhoria || '').trim(),
+    String(observacoes || '').trim(),
+    criadoEm
+  );
+  return buscarAvaliacao(id);
+}
+
+function buscarAvaliacao(id) {
+  return mapAvaliacao(statements.getAvaliacao.get(id));
+}
+
+function listarAvaliacoes() {
+  return statements.listAvaliacoes.all().map(mapAvaliacao);
+}
+
+function concluirAvaliacao({ id, colaborador, periodo, avaliadoPor, criterios, pontosFortes, pontosMelhoria, observacoes, concluidoEm }) {
+  return executarTransacao(() => {
+    const avaliacao = buscarAvaliacao(id);
+
+    if (!avaliacao) return null;
+
+    statements.insertAvaliacaoConcluida.run(
+      id,
+      JSON.stringify(normalizarColaborador(colaborador)),
+      String(periodo || '').trim(),
+      String(avaliadoPor || '').trim(),
+      JSON.stringify((criterios || []).map(normalizarCriterioAvaliacao)),
+      String(pontosFortes || '').trim(),
+      String(pontosMelhoria || '').trim(),
+      String(observacoes || '').trim(),
+      concluidoEm
+    );
+    statements.deleteAvaliacao.run(id);
+
+    return {
+      id,
+      colaborador: normalizarColaborador(colaborador),
+      periodo: String(periodo || '').trim(),
+      avaliadoPor: String(avaliadoPor || '').trim(),
+      criterios: (criterios || []).map(normalizarCriterioAvaliacao),
+      pontosFortes: String(pontosFortes || '').trim(),
+      pontosMelhoria: String(pontosMelhoria || '').trim(),
+      observacoes: String(observacoes || '').trim(),
+      concluidoEm
+    };
+  });
+}
+
+function listarAvaliacoesConcluidas() {
+  return statements.listAvaliacoesConcluidas.all().map(mapAvaliacaoConcluida);
+}
+
 function fecharBanco() {
   db.close();
 }
@@ -296,16 +453,22 @@ function setConfig(chave, valor) {
 
 module.exports = {
   buscarAssinatura,
+  buscarAvaliacao,
   buscarPendente,
   concluirAssinatura,
+  concluirAvaliacao,
   criarAssinatura,
+  criarAvaliacao,
   criarPendente,
   fecharBanco,
   getConfig,
   listarAssinaturas,
+  listarAvaliacoes,
+  listarAvaliacoesConcluidas,
   listarConcluidos,
   listarPendentes,
   normalizarColaborador,
+  normalizarCriterioAvaliacao,
   normalizarEquipamento,
   removerAssinatura,
   removerPendente,

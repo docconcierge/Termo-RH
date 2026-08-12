@@ -137,7 +137,8 @@ form {
 }
 
 .campo input,
-.campo select {
+.campo select,
+.campo textarea {
   width: 100%;
   padding: 9px 12px;
   border: 1px solid #d0d0d0;
@@ -146,10 +147,13 @@ form {
   color: #333;
   transition: border-color 0.2s, box-shadow 0.2s;
   background: #fafafa;
+  font-family: inherit;
+  resize: vertical;
 }
 
 .campo input:focus,
-.campo select:focus {
+.campo select:focus,
+.campo textarea:focus {
   outline: none;
   border-color: #5e93cc;
   box-shadow: 0 0 0 3px rgba(94, 147, 204, 0.18);
@@ -228,6 +232,60 @@ form {
 /* Coluna do botão remover — largura fixa */
 #tabelaEquipamentos th:last-child,
 #tabelaEquipamentos td:last-child {
+  width: 40px;
+  text-align: center;
+}
+
+/* ==============================
+   Tabela de critérios de avaliação
+============================== */
+#tabelaCriterios {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+#tabelaCriterios thead th {
+  background: #f5f5f5;
+  padding: 10px 8px;
+  text-align: left;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #555;
+  border-bottom: 2px solid #ddd;
+  white-space: nowrap;
+}
+
+#tabelaCriterios tbody td {
+  padding: 5px 4px;
+  border-bottom: 1px solid #f0f0f0;
+  vertical-align: middle;
+}
+
+#tabelaCriterios tbody tr:last-child td {
+  border-bottom: none;
+}
+
+#tabelaCriterios input,
+#tabelaCriterios select {
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  background: #fafafa;
+  color: #333;
+}
+
+#tabelaCriterios input:focus,
+#tabelaCriterios select:focus {
+  outline: none;
+  border-color: #5e93cc;
+  background: #fff;
+}
+
+#tabelaCriterios th:last-child,
+#tabelaCriterios td:last-child {
   width: 40px;
   text-align: center;
 }
@@ -550,6 +608,33 @@ form {
 
 .tab:hover  { color: #5e93cc; }
 .tab.ativo  { color: #222049; border-bottom-color: #5e93cc; }
+
+/* Sub-abas dentro de um painel (ex: Avaliações) */
+.subtabs-nav {
+  display: flex;
+  gap: 6px;
+  border-bottom: 1px solid #eee;
+  margin-bottom: 24px;
+}
+
+.subtab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  border: none;
+  padding: 10px 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #888;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.subtab:hover { color: #5e93cc; }
+.subtab.ativo { color: #222049; border-bottom-color: #5e93cc; }
 
 /* Badge vermelho com contagem */
 .badge-contador {

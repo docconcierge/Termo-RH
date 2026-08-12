@@ -26,6 +26,10 @@
           Termos em Andamento
           <span class="badge-contador" id="contadorTermos"></span>
         </button>
+        <button class="tab" id="tabAvaliacoes">
+          Avaliações
+          <span class="badge-contador" id="contadorAvaliacoes"></span>
+        </button>
         <button class="tab" id="tabConfig">Configuracoes</button>
       </nav>
 
@@ -90,6 +94,159 @@
             <button type="button" class="btn-secundario" onclick="ativarTab('termos')">
               Ver termos em andamento
             </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div id="painelAvaliacoes" class="tab-painel oculto">
+
+        <nav class="subtabs-nav">
+          <button class="subtab ativo" id="subtabNovaAvaliacao">+ Nova Avaliação</button>
+          <button class="subtab" id="subtabListaAvaliacoes">
+            Avaliações Registradas
+            <span class="badge-contador" id="contadorAvaliacoesPendentes"></span>
+          </button>
+        </nav>
+
+        <div id="painelNovaAvaliacao">
+
+          <form id="formularioAvaliacao" novalidate>
+            <section class="secao">
+              <h2>Dados do Colaborador</h2>
+
+              <div class="grade-2">
+                <div class="campo">
+                  <label for="avNome">Nome completo <span class="obrigatorio">*</span></label>
+                  <input type="text" id="avNome" placeholder="Ex: Joao da Silva" required>
+                </div>
+
+                <div class="campo">
+                  <label for="avCargo">Cargo <span class="obrigatorio">*</span></label>
+                  <input type="text" id="avCargo" placeholder="Ex: Auxiliar Administrativo" required>
+                </div>
+
+                <div class="campo">
+                  <label for="avEmail">E-mail do colaborador <span class="obrigatorio">*</span></label>
+                  <input type="email" id="avEmail" placeholder="colaborador@email.com" required>
+                </div>
+
+                <div class="campo">
+                  <label for="avCpf">CPF</label>
+                  <input type="text" id="avCpf" placeholder="000.000.000-00" maxlength="14">
+                </div>
+              </div>
+            </section>
+
+            <section class="secao">
+              <h2>Período da Avaliação</h2>
+
+              <div class="grade-2">
+                <div class="campo">
+                  <label for="avSemestre">Semestre <span class="obrigatorio">*</span></label>
+                  <select id="avSemestre" required>
+                    <option value="1º Semestre">1º Semestre</option>
+                    <option value="2º Semestre">2º Semestre</option>
+                  </select>
+                </div>
+
+                <div class="campo">
+                  <label for="avAno">Ano <span class="obrigatorio">*</span></label>
+                  <input type="number" id="avAno" min="2000" max="2100" required>
+                </div>
+
+                <div class="campo">
+                  <label for="avAvaliadoPor">Avaliado(a) por <span class="obrigatorio">*</span></label>
+                  <input type="text" id="avAvaliadoPor" placeholder="Nome do(a) gestor(a) responsável" required>
+                </div>
+              </div>
+            </section>
+
+            <section class="secao">
+              <h2>Critérios de Avaliação</h2>
+              <p class="dica">
+                Adicione os critérios avaliados com uma nota de 1 (insatisfatório) a 5 (excelente)
+                e, se quiser, um comentário para cada um.
+              </p>
+
+              <div class="tabela-wrapper">
+                <table id="tabelaCriterios">
+                  <thead>
+                    <tr>
+                      <th>Critério <span class="obrigatorio">*</span></th>
+                      <th>Nota <span class="obrigatorio">*</span></th>
+                      <th>Comentário</th>
+                      <th></th>
+                    </tr>
+                  </thead>
+                  <tbody id="corpoTabelaCriterios"></tbody>
+                </table>
+              </div>
+
+              <button type="button" id="btnAdicionarCriterio" class="btn-secundario">
+                + Adicionar Critério
+              </button>
+            </section>
+
+            <section class="secao">
+              <h2>Considerações</h2>
+
+              <div class="campo" style="margin-bottom:16px;">
+                <label for="avPontosFortes">Pontos fortes</label>
+                <textarea id="avPontosFortes" rows="3" placeholder="Principais pontos fortes observados no periodo"></textarea>
+              </div>
+
+              <div class="campo" style="margin-bottom:16px;">
+                <label for="avPontosMelhoria">Pontos de melhoria</label>
+                <textarea id="avPontosMelhoria" rows="3" placeholder="Pontos a desenvolver no proximo periodo"></textarea>
+              </div>
+
+              <div class="campo">
+                <label for="avObservacoes">Observações / metas</label>
+                <textarea id="avObservacoes" rows="3" placeholder="Observacoes gerais ou metas para o proximo semestre"></textarea>
+              </div>
+            </section>
+
+            <div class="acoes">
+              <button type="submit" id="btnEnviarAvaliacao" class="btn-primario">
+                Enviar Avaliação para o Colaborador
+              </button>
+            </div>
+          </form>
+
+          <div id="telaSucessoAvaliacao" class="sucesso-painel oculto">
+            <div class="sucesso-icone">OK</div>
+            <h2>Avaliação enviada!</h2>
+            <p id="msgColaboradorAvaliacao"></p>
+            <p>O colaborador foi notificado por e-mail para revisar e assinar. Caso precise enviar o link manualmente, copie abaixo:</p>
+
+            <div class="link-box">
+              <input type="text" id="linkAvaliacaoGerado" readonly>
+              <button type="button" onclick="copiarLinkAvaliacao()">Copiar</button>
+            </div>
+
+            <p id="msgCopiarAvaliacao" class="msg-copiado oculto">Link copiado!</p>
+
+            <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;">
+              <button type="button" class="btn-secundario" onclick="novaAvaliacao()">
+                + Nova avaliação
+              </button>
+              <button type="button" class="btn-secundario" onclick="ativarSubtabAvaliacoes('lista')">
+                Ver avaliações registradas
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <div id="painelListaAvaliacoes" class="oculto">
+          <div class="termos-header" style="padding:0 0 12px 0;">
+            <span id="avaliacoes-subtitulo" class="dica"></span>
+            <button class="btn-mini" onclick="carregarAvaliacoes()">Atualizar</button>
+          </div>
+
+          <div id="listaAvaliacoes">
+            <p style="color:#aaa;padding:20px 0;">Carregando...</p>
           </div>
         </div>
 

@@ -12,9 +12,12 @@ data/*
 *.db
 *.db-shm
 *.db-wal
+.demo-data/
 
 # Artefatos, logs e arquivos temporários
 *.log
+logs/
+npm-debug.log*
 *.tar
 *.tar.gz
 coverage/
@@ -26,3 +29,8 @@ dist/
 Thumbs.db
 .idea/
 .vscode/
+
+# Ferramentas locais de desenvolvimento
+.worktrees/
+.agents/
+capturas/

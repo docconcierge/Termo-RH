@@ -31,6 +31,7 @@
           Avaliações
           <span class="badge-contador" id="contadorAvaliacoes"></span>
         </button>
+        <button class="tab" id="tabDisc">DISC <span class="badge-contador" id="contadorDisc"></span></button>
         <button class="tab" id="tabConfig">Configuracoes</button>
       </nav>
 
@@ -98,6 +99,30 @@
           </div>
         </div>
 
+      </div>
+
+      <div id="painelDisc" class="tab-painel oculto">
+        <nav class="subtabs-nav">
+          <button class="subtab ativo" id="subtabNovoDisc">+ Novo questionário</button>
+          <button class="subtab" id="subtabListaDisc">Questionários registrados</button>
+        </nav>
+        <div id="painelNovoDisc">
+          <form id="formularioDisc" novalidate>
+            <section class="secao">
+              <h2>Mapeamento comportamental DISC</h2>
+              <p class="texto-apoio">Informe os dados para gerar o link individual que será preenchido pelo funcionário.</p>
+              <div class="grade-2">
+                <div class="campo"><label for="discNome">Nome completo <span class="obrigatorio">*</span></label><input id="discNome" required></div>
+                <div class="campo"><label for="discCargo">Cargo <span class="obrigatorio">*</span></label><input id="discCargo" required></div>
+                <div class="campo"><label for="discEmail">E-mail <span class="obrigatorio">*</span></label><input type="email" id="discEmail" required></div>
+                <div class="campo"><label for="discCpf">CPF</label><input id="discCpf" maxlength="14"></div>
+              </div>
+            </section>
+            <div class="acoes"><button class="btn-primario" id="btnCriarDisc">Gerar e enviar link</button></div>
+          </form>
+          <div id="sucessoDisc" class="sucesso-painel oculto"><div class="sucesso-icone">OK</div><h2>Questionário criado!</h2><p id="msgDisc"></p><div class="link-box"><input id="linkDisc" readonly><button type="button" onclick="copiarDisc()">Copiar</button></div><div class="acoes"><button class="btn-secundario" onclick="novoDisc()">Criar outro</button></div></div>
+        </div>
+        <div id="painelListaDisc" class="oculto"><section class="secao"><h2>Questionários DISC</h2><p id="discSubtitulo" class="texto-apoio"></p><div id="listaDisc"></div></section></div>
       </div>
 
       <div id="painelAvaliacoes" class="tab-painel oculto">

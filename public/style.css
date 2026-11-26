@@ -13,6 +13,13 @@ body {
   color: #333;
   padding: 24px 16px;
   min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+
+img,
+iframe,
+canvas {
+  max-width: 100%;
 }
 
 /* ==============================
@@ -179,6 +186,8 @@ form {
 ============================== */
 .tabela-wrapper {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
   margin-bottom: 12px;
   border-radius: 6px;
   border: 1px solid #e0e0e0;
@@ -483,6 +492,7 @@ form {
 
 .link-box input {
   flex: 1;
+  min-width: 0;
   padding: 9px 12px;
   border: 1px solid #d0d0d0;
   border-radius: 6px;
@@ -723,6 +733,26 @@ form {
 .termo-card-nome  { font-size: 0.97rem; font-weight: 700; color: #222; margin-bottom: 2px; }
 .termo-card-cargo { font-size: 0.83rem; color: #666; margin-bottom: 6px; }
 .termo-card-meta  { font-size: 0.76rem; color: #aaa; }
+.disc-container { max-width: 900px; }
+.disc-instrucoes { background: #f6f8ff; border-radius: 10px; padding: 22px; }
+.disc-bloco { border: 1px solid #e7e9f2; border-radius: 12px; padding: 20px; margin: 16px 0; }
+.disc-bloco h2 { display:flex; justify-content:space-between; align-items:center; }
+.disc-progresso { font-size:.75rem; font-weight:600; color:#888; background:#f1f2f6; border-radius:20px; padding:5px 10px; }
+.disc-progresso.completo { color:#277a43; background:#e6f5eb; }
+.disc-frase { display:grid; grid-template-columns:1fr 90px; align-items:center; gap:16px; padding:11px 0; border-top:1px solid #eee; }
+.disc-frase label { line-height:1.4; }
+.disc-frase select { width:100%; padding:10px; border:1px solid #ccd0dc; border-radius:7px; background:white; }
+.disc-grafico { margin:28px 0; display:grid; gap:18px; }
+.disc-barra-linha { display:grid; grid-template-columns:150px 1fr 50px; align-items:center; gap:14px; }
+.disc-barra-linha div:first-child { display:flex; gap:8px; align-items:center; }
+.disc-barra-linha span { font-size:.82rem; color:#666; }
+.disc-trilho { height:18px; background:#edf0f5; border-radius:20px; overflow:hidden; }
+.disc-trilho span { display:block; height:100%; border-radius:20px; }
+.disc-concluido { color:#277a43; font-weight:600; }
+.disc-mini-lista { display:flex; flex-wrap:wrap; gap:5px; margin-top:8px; }
+.disc-mini { color:white; padding:3px 7px; border-radius:12px; font-size:.7rem; font-weight:700; }
+.disc-d { background:#e53935; }.disc-i { background:#f9a825; }.disc-s { background:#43a047; }.disc-c { background:#1e88e5; }
+@media (max-width:600px) { .disc-frase { grid-template-columns:1fr 72px; } .disc-barra-linha { grid-template-columns:90px 1fr 42px; gap:8px; } .disc-barra-linha div:first-child span { display:none; } }
 
 .termo-card-lado {
   display: flex;
@@ -767,6 +797,9 @@ form {
   display: inline-block;
 }
 .btn-mini:hover { background: rgba(94, 147, 204, 0.1); }
+.btn-mini-perigo { color: #c62828; border-color: rgba(198, 40, 40, 0.35); }
+.btn-mini-perigo:hover { background: rgba(198, 40, 40, 0.08); }
+.btn-mini:disabled { opacity: 0.6; cursor: default; }
 
 /* Botão "Preencher Equipamentos" no painel do TI */
 .btn-preencher {
@@ -954,29 +987,177 @@ form {
    Responsivo
 ============================== */
 @media (max-width: 640px) {
+  body {
+    padding: 12px 8px;
+  }
+
+  .container {
+    width: 100%;
+  }
+
   .grade-2 {
     grid-template-columns: 1fr;
   }
 
-  form {
+  form,
+  .form-wrapper,
+  .tab-painel {
     padding: 20px 16px;
   }
 
   header {
-    padding: 20px 20px;
+    padding: 20px 16px;
+  }
+
+  header h1 {
+    font-size: 1.2rem;
+  }
+
+  .header-logo-img {
+    height: 28px;
   }
 
   .header-topbar {
-    align-items: flex-start;
-    flex-direction: column;
+    flex-wrap: wrap;
   }
 
   .login-shell {
     grid-template-columns: 1fr;
+    min-height: calc(100dvh - 24px);
+    border-radius: 16px;
   }
 
   .login-hero,
   .login-card {
-    padding: 32px 24px;
+    padding: 28px 20px;
+  }
+
+  .login-hero h1 {
+    font-size: 1.75rem;
+  }
+
+  .perfil-opcoes {
+    flex-direction: column;
+  }
+
+  .btn-perfil {
+    width: 100%;
+    height: auto;
+    min-height: 84px;
+  }
+
+  .tabs-nav,
+  .subtabs-nav {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+
+  .tab,
+  .subtab {
+    flex: 0 0 auto;
+    padding-inline: 14px;
+  }
+
+  .painel-header,
+  .termos-header {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px 16px 0;
+  }
+
+  .painel-header > div,
+  .termos-header > div {
+    flex-wrap: wrap;
+  }
+
+  .termo-card {
+    align-items: stretch;
+    flex-direction: column;
+    padding: 14px;
+  }
+
+  .termo-card-lado {
+    align-items: flex-start;
+    width: 100%;
+  }
+
+  .termo-card-lado .btn-mini,
+  .termo-card-lado .btn-preencher {
+    width: 100%;
+  }
+
+  .secao {
+    margin-bottom: 26px;
+    padding-bottom: 24px;
+  }
+
+  .secao-readonly,
+  .card-colaborador {
+    padding: 16px;
+  }
+
+  .tela-central,
+  .tela-sucesso {
+    padding: 40px 18px;
+  }
+
+  .link-box {
+    flex-direction: column;
+  }
+
+  .link-box button,
+  .btn-primario,
+  .acoes .btn-secundario {
+    width: 100%;
+  }
+
+  .acoes .btn-primario + .btn-secundario,
+  .acoes .btn-secundario + .btn-primario {
+    margin-top: 10px;
+  }
+
+  .doc-preview {
+    height: min(62vh, 440px) !important;
+  }
+
+  #canvasAssinatura {
+    height: 150px !important;
+  }
+
+  .confirmacao {
+    padding: 12px;
+  }
+
+  #tabelaEquipamentos,
+  #tabelaCriterios {
+    min-width: 720px;
   }
 }
+
+@media (max-width: 380px) {
+  body,
+  .login-body {
+    padding: 8px;
+  }
+
+  form,
+  .form-wrapper,
+  .tab-painel {
+    padding-inline: 12px;
+  }
+
+  header {
+    padding-inline: 14px;
+  }
+
+  .btn-primario {
+    padding-inline: 16px;
+  }
+
+  .login-tags {
+    gap: 6px;
+  }
+}
+

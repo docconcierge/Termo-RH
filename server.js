@@ -11,11 +11,15 @@ const {
   buscarAssinatura,
   buscarAvaliacao,
   buscarPendente,
+  buscarDisc,
   concluirAssinatura,
   concluirAvaliacao,
+  concluirDisc,
   criarAssinatura,
   criarAvaliacao,
   criarPendente,
+  criarDisc,
+  excluirTermo,
   fecharBanco,
   getConfig,
   listarAssinaturas,
@@ -23,12 +27,14 @@ const {
   listarAvaliacoesConcluidas,
   listarConcluidos,
   listarPendentes,
+  listarDisc,
   normalizarColaborador,
   normalizarCriterioAvaliacao,
   normalizarEquipamento,
   removerPendente,
   setConfig
 } = require('./db');
+const DISC_DATA = require('./public/disc-data');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -432,6 +438,18 @@ app.get('/api/concluidos-lista', (req, res) => {
   res.json(listarConcluidos());
 });
 
+// Exclui um termo (ex.: criado so para teste) em qualquer etapa do fluxo.
+app.delete('/api/termos/:id', (req, res) => {
+  try {
+    const etapa = excluirTermo(req.params.id);
+    if (!etapa) return res.status(404).json({ erro: 'Termo nao encontrado.' });
+    res.json({ ok: true, etapa });
+  } catch (error) {
+    console.error('Erro em DELETE /api/termos:', error.message);
+    res.status(500).json({ erro: 'Erro ao excluir o termo.' });
+  }
+});
+
 app.get('/api/avaliacoes-lista', (req, res) => {
   res.json(listarAvaliacoes());
 });
@@ -465,6 +483,62 @@ app.post('/api/config/email-ti', (req, res) => {
   res.json({ sucesso: true, email });
 });
 
+// ============================================================
+// MAPEAMENTO COMPORTAMENTAL DISC
+// ============================================================
+app.post('/api/disc', (req, res) => {
+  const colaborador = normalizarColaborador(req.body?.colaborador);
+  if (!colaborador.nome || !colaborador.cargo || !colaborador.email) {
+    return res.status(400).json({ erro: 'Preencha nome, cargo e e-mail do colaborador.' });
+  }
+  const id = crypto.randomUUID();
+  criarDisc({ id, colaborador, criadoEm: new Date().toISOString() });
+  const link = `${req.protocol}://${req.get('host')}/disc/${id}`;
+  res.json({ sucesso: true, link, nomeColaborador: colaborador.nome });
+  enviarEmailDisc(colaborador, link).catch(err =>
+    console.warn('Aviso: falha ao enviar e-mail do DISC:', err.message)
+  );
+});
+
+app.get('/api/disc', (req, res) => res.json(listarDisc()));
+
+app.get('/api/disc/:id', (req, res) => {
+  const item = buscarDisc(req.params.id);
+  if (!item) return res.status(404).json({ erro: 'Questionário DISC não encontrado.' });
+  res.json({
+    colaborador: item.colaborador,
+    respondidoEm: item.respondidoEm,
+    resultado: item.resultado,
+    grupos: item.respondidoEm ? undefined : DISC_DATA.grupos.map(g => g.map(({ id, texto }) => ({ id, texto }))),
+    perfis: item.respondidoEm ? DISC_DATA.perfis : undefined
+  });
+});
+
+app.post('/api/disc/:id/respostas', (req, res) => {
+  const item = buscarDisc(req.params.id);
+  if (!item) return res.status(404).json({ erro: 'Questionário DISC não encontrado.' });
+  if (item.respondidoEm) return res.status(409).json({ erro: 'Este questionário já foi respondido.' });
+  const respostas = req.body?.respostas;
+  if (!Array.isArray(respostas) || respostas.length !== DISC_DATA.grupos.length) {
+    return res.status(400).json({ erro: 'Responda todos os blocos do questionário.' });
+  }
+  const totais = { D: 0, I: 0, S: 0, C: 0 };
+  for (let gi = 0; gi < DISC_DATA.grupos.length; gi++) {
+    const notas = respostas[gi];
+    if (!Array.isArray(notas) || notas.length !== 4 || [...notas].sort().join(',') !== '0,1,2,3') {
+      return res.status(400).json({ erro: `No bloco ${gi + 1}, use cada nota de 0 a 3 uma única vez.` });
+    }
+    DISC_DATA.grupos[gi].forEach((frase, ii) => { totais[frase.fator] += Number(notas[ii]); });
+  }
+  const maximo = DISC_DATA.grupos.length * 3;
+  const percentuais = Object.fromEntries(Object.entries(totais).map(([f, v]) => [f, Math.round(v * 100 / maximo)]));
+  const ordem = Object.keys(percentuais).sort((a, b) => percentuais[b] - percentuais[a]);
+  const resultado = { totais, percentuais, perfilPrincipal: ordem[0], perfilSecundario: ordem[1] };
+  const concluido = concluirDisc({ id: item.id, respostas, resultado, respondidoEm: new Date().toISOString() });
+  if (!concluido) return res.status(409).json({ erro: 'Este questionário já foi respondido.' });
+  res.json({ sucesso: true, resultado, perfis: DISC_DATA.perfis });
+});
+
 app.get('/rh', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/index.html', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 app.get('/ti', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ti-painel.html')));
@@ -473,6 +547,7 @@ app.get('/ti/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ti
 app.get('/ti.html', (req, res) => res.sendFile(path.join(__dirname, 'public', 'ti.html')));
 app.get('/assinar/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'assinar.html')));
 app.get('/avaliar/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'avaliar.html')));
+app.get('/disc/:id', (req, res) => res.sendFile(path.join(__dirname, 'public', 'disc.html')));
 
 // ============================================================
 // GET /preview - abre o template no navegador com dados ficticios
@@ -777,6 +852,15 @@ async function enviarEmailAvaliacao(colaborador, link) {
       </a><br><br>
       <small>Link valido por ${EXPIRACAO_DIAS} dias. Link: ${link}</small>
     `
+  });
+}
+
+async function enviarEmailDisc(colaborador, link) {
+  await criarTransporter().sendMail({
+    from: `"${process.env.REMETENTE_NOME || 'RH'}" <${process.env.SMTP_USER}>`,
+    to: colaborador.email,
+    subject: 'Mapeamento Comportamental DISC',
+    html: `<p>Olá, <strong>${colaborador.nome}</strong>.</p><p>O RH disponibilizou seu questionário de perfil comportamental DISC.</p><p><a href="${link}" style="background:#1a237e;color:#fff;padding:14px 28px;border-radius:6px;text-decoration:none;font-weight:bold">Preencher questionário</a></p><small>Link: ${link}</small>`
   });
 }
 

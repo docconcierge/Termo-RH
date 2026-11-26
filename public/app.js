@@ -67,6 +67,7 @@ function novoColaborador() {
 document.getElementById('tabNovo').addEventListener('click', () => ativarTab('novo'));
 document.getElementById('tabTermos').addEventListener('click', () => ativarTab('termos'));
 document.getElementById('tabAvaliacoes').addEventListener('click', () => ativarTab('avaliacoes'));
+document.getElementById('tabDisc').addEventListener('click', () => ativarTab('disc'));
 document.getElementById('tabConfig').addEventListener('click', () => ativarTab('config'));
 
 function ativarTab(nome) {
@@ -74,6 +75,7 @@ function ativarTab(nome) {
   document.getElementById('painelNovo').classList.add('oculto');
   document.getElementById('painelTermos').classList.add('oculto');
   document.getElementById('painelAvaliacoes').classList.add('oculto');
+  document.getElementById('painelDisc').classList.add('oculto');
   document.getElementById('painelConfig').classList.add('oculto');
 
   if (nome === 'novo') {
@@ -87,6 +89,10 @@ function ativarTab(nome) {
     document.getElementById('tabAvaliacoes').classList.add('ativo');
     document.getElementById('painelAvaliacoes').classList.remove('oculto');
     carregarContadorAvaliacoes();
+  } else if (nome === 'disc') {
+    document.getElementById('tabDisc').classList.add('ativo');
+    document.getElementById('painelDisc').classList.remove('oculto');
+    carregarContadorDisc();
   } else {
     document.getElementById('tabConfig').classList.add('ativo');
     document.getElementById('painelConfig').classList.remove('oculto');
@@ -170,6 +176,7 @@ async function carregarTermos() {
             <div class="termo-card-lado">
               <span class="badge-status badge-ti">Aguardando TI</span>
               <button class="btn-mini" data-link="${escHtml(linkTI)}" onclick="copiarMini(this)">Copiar link do TI</button>
+              <button class="btn-mini btn-mini-perigo" data-id="${escHtml(item.id)}" data-nome="${escHtml(item.colaborador.nome)}" onclick="excluirTermo(this)">Excluir</button>
             </div>
           </div>`;
       });
@@ -193,6 +200,7 @@ async function carregarTermos() {
             <div class="termo-card-lado">
               <span class="badge-status badge-assinatura">Aguardando Assinatura</span>
               <button class="btn-mini" data-link="${escHtml(linkAssn)}" onclick="copiarMini(this)">Copiar link de assinatura</button>
+              <button class="btn-mini btn-mini-perigo" data-id="${escHtml(item.id)}" data-nome="${escHtml(item.colaborador.nome)}" onclick="excluirTermo(this)">Excluir</button>
             </div>
           </div>`;
       });
@@ -214,6 +222,7 @@ async function carregarTermos() {
             </div>
             <div class="termo-card-lado">
               <span class="badge-status badge-concluido">Assinado</span>
+              <button class="btn-mini btn-mini-perigo" data-id="${escHtml(item.id)}" data-nome="${escHtml(item.colaborador.nome)}" onclick="excluirTermo(this)">Excluir</button>
             </div>
           </div>`;
       });
@@ -223,6 +232,25 @@ async function carregarTermos() {
     lista.innerHTML = html;
   } catch {
     lista.innerHTML = '<p style="color:#e53935;padding:20px 0;">Erro ao carregar. Verifique a conexao.</p>';
+  }
+}
+
+async function excluirTermo(btn) {
+  const nome = btn.dataset.nome || 'este colaborador';
+  if (!confirm(`Excluir o termo de ${nome}?
+
+Essa acao nao pode ser desfeita.`)) return;
+
+  btn.disabled = true;
+  btn.textContent = 'Excluindo...';
+
+  try {
+    await fetchJson(`/api/termos/${encodeURIComponent(btn.dataset.id)}`, { method: 'DELETE' });
+    await carregarTermos();
+  } catch (error) {
+    alert(error.message || 'Erro ao excluir o termo.');
+    btn.disabled = false;
+    btn.textContent = 'Excluir';
   }
 }
 
@@ -560,3 +588,58 @@ async function fetchJson(url, options) {
 
   return data;
 }
+
+// ==============================
+// Mapeamento DISC
+// ==============================
+document.getElementById('subtabNovoDisc').addEventListener('click', () => ativarSubtabDisc('novo'));
+document.getElementById('subtabListaDisc').addEventListener('click', () => ativarSubtabDisc('lista'));
+
+function ativarSubtabDisc(nome) {
+  document.getElementById('subtabNovoDisc').classList.toggle('ativo', nome === 'novo');
+  document.getElementById('subtabListaDisc').classList.toggle('ativo', nome === 'lista');
+  document.getElementById('painelNovoDisc').classList.toggle('oculto', nome !== 'novo');
+  document.getElementById('painelListaDisc').classList.toggle('oculto', nome !== 'lista');
+  if (nome === 'lista') carregarDisc();
+}
+
+document.getElementById('formularioDisc').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const btn = document.getElementById('btnCriarDisc');
+  const colaborador = { nome: campo('discNome'), cargo: campo('discCargo'), email: campo('discEmail'), cpf: campo('discCpf') };
+  if (!colaborador.nome || !colaborador.cargo || !colaborador.email) return mostrarFeedback('erro', 'Preencha nome, cargo e e-mail do colaborador.');
+  btn.disabled = true; btn.textContent = 'Gerando...';
+  try {
+    const dados = await fetchJson('/api/disc', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ colaborador }) });
+    document.getElementById('formularioDisc').classList.add('oculto');
+    document.getElementById('sucessoDisc').classList.remove('oculto');
+    document.getElementById('msgDisc').textContent = `Funcionário: ${dados.nomeColaborador}`;
+    document.getElementById('linkDisc').value = dados.link;
+    carregarContadorDisc();
+  } catch (error) { mostrarFeedback('erro', error.message); }
+  finally { btn.disabled = false; btn.textContent = 'Gerar e enviar link'; }
+});
+
+function copiarDisc() { navigator.clipboard.writeText(document.getElementById('linkDisc').value); }
+function novoDisc() { document.getElementById('formularioDisc').reset(); document.getElementById('formularioDisc').classList.remove('oculto'); document.getElementById('sucessoDisc').classList.add('oculto'); }
+
+async function carregarContadorDisc() {
+  try { const itens = await fetchJson('/api/disc'); const n = itens.filter(i => !i.respondidoEm).length; document.getElementById('contadorDisc').textContent = n || ''; } catch {}
+}
+
+async function carregarDisc() {
+  const lista = document.getElementById('listaDisc'); lista.innerHTML = '<p>Carregando...</p>';
+  try {
+    const itens = await fetchJson('/api/disc');
+    const pendentes = itens.filter(i => !i.respondidoEm).length;
+    document.getElementById('discSubtitulo').textContent = `${pendentes} aguardando preenchimento · ${itens.length - pendentes} concluído(s)`;
+    if (!itens.length) { lista.innerHTML = '<div class="estado-vazio"><p>Nenhum questionário DISC registrado.</p></div>'; return; }
+    lista.innerHTML = itens.map(item => {
+      const link = `${location.origin}/disc/${item.id}`;
+      const barras = item.resultado ? ['D','I','S','C'].map(f => `<span class="disc-mini disc-${f.toLowerCase()}">${f} ${item.resultado.percentuais[f]}%</span>`).join('') : '';
+      return `<div class="termo-card"><div class="termo-card-info"><div class="termo-card-nome">${escHtml(item.colaborador.nome)}</div><div class="termo-card-cargo">${escHtml(item.colaborador.cargo)}</div><div class="termo-card-meta">${item.respondidoEm ? `Respondido em ${formatarDataCurta(item.respondidoEm)}` : `Criado em ${formatarDataCurta(item.criadoEm)}`}</div>${barras ? `<div class="disc-mini-lista">${barras}</div>` : ''}</div><div class="termo-card-lado"><span class="badge-status ${item.respondidoEm ? 'badge-concluido' : 'badge-assinatura'}">${item.respondidoEm ? 'Concluído' : 'Aguardando'}</span><button class="btn-mini" data-link="${escHtml(link)}" onclick="${item.respondidoEm ? `window.open(this.dataset.link, '_blank')` : 'copiarMini(this)'}">${item.respondidoEm ? 'Ver resultado' : 'Copiar link'}</button></div></div>`;
+    }).join('');
+  } catch (error) { lista.innerHTML = `<p class="erro">${escHtml(error.message)}</p>`; }
+}
+
+carregarContadorDisc();

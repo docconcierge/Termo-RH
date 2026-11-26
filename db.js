@@ -70,11 +70,21 @@ db.exec(`
     concluido_em TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS disc_avaliacoes (
+    id TEXT PRIMARY KEY,
+    colaborador_json TEXT NOT NULL,
+    criado_em TEXT NOT NULL,
+    respondido_em TEXT,
+    respostas_json TEXT,
+    resultado_json TEXT
+  );
+
   CREATE INDEX IF NOT EXISTS idx_pendentes_criado_em ON pendentes (criado_em DESC);
   CREATE INDEX IF NOT EXISTS idx_assinaturas_criado_em ON assinaturas (criado_em DESC);
   CREATE INDEX IF NOT EXISTS idx_concluidos_concluido_em ON concluidos (concluido_em DESC);
   CREATE INDEX IF NOT EXISTS idx_avaliacoes_criado_em ON avaliacoes (criado_em DESC);
   CREATE INDEX IF NOT EXISTS idx_avaliacoes_concluidas_concluido_em ON avaliacoes_concluidas (concluido_em DESC);
+  CREATE INDEX IF NOT EXISTS idx_disc_criado_em ON disc_avaliacoes (criado_em DESC);
 `);
 
 const statements = {
@@ -118,6 +128,10 @@ const statements = {
     INSERT OR REPLACE INTO concluidos (id, colaborador_json, equipamentos_json, concluido_em)
     VALUES (?, ?, ?, ?)
   `),
+  deleteConcluido: db.prepare(`
+    DELETE FROM concluidos
+    WHERE id = ?
+  `),
   listConcluidos: db.prepare(`
     SELECT id, colaborador_json, equipamentos_json, concluido_em
     FROM concluidos
@@ -151,7 +165,11 @@ const statements = {
     SELECT id, colaborador_json, periodo, avaliado_por, criterios_json, pontos_fortes, pontos_melhoria, observacoes, concluido_em
     FROM avaliacoes_concluidas
     ORDER BY datetime(concluido_em) DESC
-  `)
+  `),
+  insertDisc: db.prepare(`INSERT INTO disc_avaliacoes (id, colaborador_json, criado_em) VALUES (?, ?, ?)`),
+  getDisc: db.prepare(`SELECT * FROM disc_avaliacoes WHERE id = ?`),
+  listDisc: db.prepare(`SELECT * FROM disc_avaliacoes ORDER BY datetime(criado_em) DESC`),
+  completeDisc: db.prepare(`UPDATE disc_avaliacoes SET respondido_em = ?, respostas_json = ?, resultado_json = ? WHERE id = ? AND respondido_em IS NULL`)
 };
 
 function lerJsonLegado(caminho) {
@@ -260,6 +278,30 @@ function mapAvaliacaoConcluida(row) {
   };
 }
 
+function mapDisc(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    colaborador: JSON.parse(row.colaborador_json),
+    criadoEm: row.criado_em,
+    respondidoEm: row.respondido_em,
+    respostas: row.respostas_json ? JSON.parse(row.respostas_json) : null,
+    resultado: row.resultado_json ? JSON.parse(row.resultado_json) : null
+  };
+}
+
+function criarDisc({ id, colaborador, criadoEm }) {
+  statements.insertDisc.run(id, JSON.stringify(normalizarColaborador(colaborador)), criadoEm);
+  return buscarDisc(id);
+}
+
+function buscarDisc(id) { return mapDisc(statements.getDisc.get(id)); }
+function listarDisc() { return statements.listDisc.all().map(mapDisc); }
+function concluirDisc({ id, respostas, resultado, respondidoEm }) {
+  const info = statements.completeDisc.run(respondidoEm, JSON.stringify(respostas), JSON.stringify(resultado), id);
+  return info.changes ? buscarDisc(id) : null;
+}
+
 function migrateLegacyData() {
   const pendentes = lerJsonLegado(ARQUIVO_PENDENTES);
   const assinaturas = lerJsonLegado(ARQUIVO_ASSINATURAS);
@@ -355,6 +397,17 @@ function concluirAssinatura({ id, colaborador, equipamentos, concluidoEm }) {
       equipamentos: (equipamentos || []).map(normalizarEquipamento),
       concluidoEm
     };
+  });
+}
+
+// Exclui um termo em qualquer etapa (aguardando TI, aguardando assinatura ou assinado).
+// Retorna a etapa de onde ele foi removido, ou null se o id nao existir.
+function excluirTermo(id) {
+  return executarTransacao(() => {
+    if (statements.deletePendente.run(id).changes > 0) return 'pendente';
+    if (statements.deleteAssinatura.run(id).changes > 0) return 'assinatura';
+    if (statements.deleteConcluido.run(id).changes > 0) return 'concluido';
+    return null;
   });
 }
 
@@ -455,11 +508,15 @@ module.exports = {
   buscarAssinatura,
   buscarAvaliacao,
   buscarPendente,
+  buscarDisc,
   concluirAssinatura,
   concluirAvaliacao,
+  concluirDisc,
   criarAssinatura,
   criarAvaliacao,
   criarPendente,
+  criarDisc,
+  excluirTermo,
   fecharBanco,
   getConfig,
   listarAssinaturas,
@@ -467,6 +524,7 @@ module.exports = {
   listarAvaliacoesConcluidas,
   listarConcluidos,
   listarPendentes,
+  listarDisc,
   normalizarColaborador,
   normalizarCriterioAvaliacao,
   normalizarEquipamento,

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central RH · Formulários</title>
+  <link rel="stylesheet" href="/rh/formularios/admin.css">
+</head>
+<body>
+  <main id="login" class="login" hidden>
+    <h1>Central RH</h1>
+    <p>Entre para gerenciar formulários e comunicações.</p>
+    <form id="loginForm">
+      <label>Usuário <input id="usuario" autocomplete="username" required></label>
+      <label>Senha <input id="senha" type="password" autocomplete="current-password" required></label>
+      <p id="erroLogin" class="erro" role="alert"></p>
+      <button class="botao primario">Entrar</button>
+    </form>
+  </main>
+
+  <main id="app" hidden>
+    <header><div><h1>Central RH</h1><p>Formulários e comunicados aos funcionários</p></div>
+      <div class="acoes-topo"><a class="botao claro" href="/rh">Voltar ao RH</a><button id="sair" class="botao claro">Sair</button></div>
+    </header>
+    <nav class="abas" aria-label="Seções">
+      <button data-aba="formularios" class="aba ativa">Formulários</button>
+      <button data-aba="contatos" class="aba">Lista de funcionários <span id="qtdContatos"></span></button>
+      <button data-aba="email" class="aba">E-mail em massa</button>
+    </nav>
+    <p id="erroApp" class="erro" role="alert"></p>
+    <p id="statusApp" class="sucesso" role="status"></p>
+    <section id="painel-formularios" class="painel">
+      <div class="cartao">
+        <h2>Criar formulário</h2>
+        <form id="formCriar">
+          <label>Título <input id="titulo" maxlength="150" required></label>
+          <label>Descrição <textarea id="descricao" rows="3" maxlength="2000"></textarea></label>
+          <label class="linha"><input id="anonimo" type="checkbox"> Respostas anônimas</label>
+          <p class="ajuda">Em formulários anônimos, o sistema não associa as respostas à lista de destinatários. Cada convite usa um link de uso único sem guardar o destinatário junto da resposta.</p>
+          <div class="linha-titulo"><h3>Perguntas</h3><button id="addPergunta" class="botao claro" type="button">Adicionar pergunta</button></div>
+          <div id="perguntas"></div>
+          <button class="botao primario">Criar formulário</button>
+        </form>
+      </div>
+      <div class="cartao">
+        <h2>Formulários criados</h2>
+        <p class="ajuda">Selecione destinatários na aba “Lista de funcionários” antes de enviar convites.</p>
+        <p id="selecionadosResumo" class="resumo"></p>
+        <p id="estadoConvites" class="sucesso" role="status"></p>
+        <div id="listaFormularios"></div>
+      </div>
+      <div id="resultados" class="cartao" hidden></div>
+    </section>
+    <section id="painel-contatos" class="painel" hidden>
+      <div class="cartao">
+        <h2>Importar lista de funcionários</h2>
+        <p>Selecione um CSV com cabeçalhos <code>nome,email</code> (também aceita ponto e vírgula). A lista fica salva para reutilização.</p>
+        <input id="arquivoCsv" type="file" accept=".csv,text/csv">
+        <p id="estadoCsv" class="ajuda"></p>
+        <button id="importarCsv" class="botao primario" type="button" disabled>Importar contatos</button>
+      </div>
+      <div class="cartao">
+        <div class="linha-titulo"><h2>Destinatários</h2><label class="linha"><input id="todosContatos" type="checkbox"> Selecionar todos</label></div>
+        <p id="contatosResumo" class="resumo"></p>
+        <div id="listaContatos"></div>
+      </div>
+    </section>
+    <section id="painel-email" class="painel" hidden>
+      <div class="cartao">
+        <h2>Enviar e-mail em massa</h2>
+        <p>O e-mail será enviado separadamente a cada destinatário. Use <code>{{nome}}</code> e <code>{{email}}</code> para personalizar o texto.</p>
+        <p id="emailSelecionados" class="resumo"></p>
+        <form id="formEmail">
+          <label>Assunto <input id="assunto" maxlength="200" required></label>
+          <label>Mensagem <textarea id="mensagem" rows="9" maxlength="10000" required></textarea></label>
+          <button class="botao primario">Enviar e-mails</button>
+        </form>
+        <p id="resultadoEmail" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <template id="modeloPergunta">
+    <fieldset class="pergunta">
+      <div class="linha-titulo"><legend>Pergunta</legend><button type="button" class="remover-pergunta">Remover</button></div>
+      <label>Texto <input class="texto-pergunta" maxlength="300" required></label>
+      <label>Tipo <select class="tipo-pergunta">
+        <option value="curta">Resposta curta</option><option value="longa">Resposta longa</option>
+        <option value="unica">Uma opção</option><option value="multipla">Múltiplas opções</option>
+        <option value="simnao">Sim ou não</option><option value="nota">Nota de 1 a 5</option>
+      </select></label>
+      <label class="opcoes-wrap" hidden>Opções (uma por linha)<textarea class="opcoes-pergunta" rows="3"></textarea></label>
+      <label class="linha"><input class="obrigatoria-pergunta" type="checkbox" checked> Obrigatória</label>
+    </fieldset>
+  </template>
+  <script src="/rh/formularios/admin.js"></script>
+</body>
+</html>

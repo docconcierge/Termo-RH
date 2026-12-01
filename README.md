@@ -129,3 +129,10 @@ npm audit --omit=dev
 ```
 
 Crie commits pequenos e descritivos e não inclua dados reais nos exemplos, testes ou capturas de tela.
+# Central RH: formulários e comunicados
+
+Na tela do RH, **Formulários** abre o gerenciador em uma nova aba. O acesso usa `RH_USERNAME` e `RH_PASSWORD` do `.env`; a senha precisa ter ao menos 12 caracteres. Se essas variáveis estiverem vazias ou a senha for curta, o gerenciador permanece fechado.
+
+Importe os funcionários em CSV com cabeçalhos `nome,email` (separados por vírgula ou ponto e vírgula). A lista fica reutilizável em `data/formularios.db`. O RH pode criar formulários com resposta curta, resposta longa, escolha única, múltipla escolha, sim/não e nota de 1 a 5. Os links são individuais e aceitam uma resposta. Nos formulários identificados, a resposta é associada ao funcionário; nos anônimos, o sistema não associa o destinatário à resposta.
+
+Os convites e os comunicados avulsos usam o SMTP já configurado em `SMTP_*`. Cada mensagem é enviada individualmente, sem expor os demais destinatários. O envio é feito em lotes de até 25 contatos. Os links são montados com o endereço pelo qual o RH abriu o gerenciador; confirme que os funcionários conseguem acessar esse endereço. Enquanto o sistema estiver somente em HTTP por IP, mantenha o acesso restrito à rede interna e não inclua dados sensíveis nos formulários.

@@ -120,6 +120,11 @@ function criarPainel({ banco, notificacoes, usuario, senha, urlPublica = '' }) {
     res.json({ ok: true });
   });
 
+  router.delete('/api/relatos/:id', (req, res) => {
+    banco.excluirRelato(req.relato.id, usuario);
+    res.json({ ok: true });
+  });
+
   router.post('/api/relatos/:id/mensagens', (req, res) => {
     const autor = chaveDe({ rh: true, nota: true }, req.body?.autor, 'Destino');
     banco.adicionarMensagem(req.relato.id, autor, texto(req.body?.texto, 'Mensagem', 3000, true));

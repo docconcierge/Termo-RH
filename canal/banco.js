@@ -87,6 +87,9 @@ function criarBanco(caminho) {
     contar: db.prepare('SELECT COUNT(*) AS total, COALESCE(SUM(lido = 0), 0) AS naoLidos FROM relatos'),
     marcarLido: db.prepare('UPDATE relatos SET lido = ? WHERE id = ?'),
     mudarStatus: db.prepare('UPDATE relatos SET status = ?, atualizado_em = ? WHERE id = ?'),
+    apagarRelato: db.prepare('DELETE FROM relatos WHERE id = ?'),
+    apagarMensagens: db.prepare('DELETE FROM mensagens WHERE relato_id = ?'),
+    apagarAnexos: db.prepare('DELETE FROM anexos WHERE relato_id = ?'),
     tocar: db.prepare('UPDATE relatos SET atualizado_em = ? WHERE id = ?'),
     inserirMensagem: db.prepare('INSERT INTO mensagens (id, relato_id, autor, texto, criado_em) VALUES (?, ?, ?, ?, ?)'),
     mensagens: db.prepare('SELECT autor, texto, criado_em FROM mensagens WHERE relato_id = ? ORDER BY criado_em, rowid'),
@@ -134,6 +137,26 @@ function criarBanco(caminho) {
     return Number(changes) === 1;
   }
 
+  function excluirRelato(relatoId, usuario) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const relato = sql.porId.get(relatoId);
+      if (!relato) {
+        db.exec('COMMIT');
+        return false;
+      }
+      sql.apagarMensagens.run(relatoId);
+      sql.apagarAnexos.run(relatoId);
+      sql.apagarRelato.run(relatoId);
+      sql.auditar.run(usuario, 'excluiu', relatoId, relato.protocolo, agora());
+      db.exec('COMMIT');
+      return true;
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
   function listarRelatos({ status = '', categoria = '', limite, deslocamento = 0 }) {
     return sql.listar.all(status, status, categoria, categoria === 'sugestao' ? 1 : 0, limite, deslocamento);
   }
@@ -148,6 +171,7 @@ function criarBanco(caminho) {
     contar: () => sql.contar.get(),
     marcarLido: id => sql.marcarLido.run(1, id),
     mudarStatus: (id, status) => sql.mudarStatus.run(status, agora(), id),
+    excluirRelato,
     listarMensagens: id => sql.mensagens.all(id),
     listarAnexos: id => sql.anexos.all(id),
     buscarAnexo: (relatoId, anexoId) => sql.anexo.get(anexoId, relatoId),

@@ -4,12 +4,11 @@ let status = {};
 let pagina = 1;
 let aberto = null;
 
-async function api(caminho, corpo) {
-  const resposta = await fetch(BASE + caminho, corpo === undefined ? {} : {
-    method: 'POST',
-    headers: { 'X-Canal': '1', 'Content-Type': 'application/json' },
-    body: JSON.stringify(corpo)
-  }).catch(() => { throw new Error('Sem conexão com o servidor.'); });
+async function api(caminho, corpo, metodo = corpo === undefined ? 'GET' : 'POST') {
+  const opcoes = { method: metodo, headers: { 'X-Canal': '1', 'Content-Type': 'application/json' } };
+  if (corpo !== undefined) opcoes.body = JSON.stringify(corpo);
+  const resposta = await fetch(BASE + caminho, opcoes)
+    .catch(() => { throw new Error('Sem conexão com o servidor.'); });
   const dados = await resposta.json().catch(() => ({}));
   if (resposta.ok) return dados;
   if (resposta.status === 401) mostrarLogin();
@@ -71,6 +70,20 @@ function montarDetalhe(r) {
   const c = nome => tela.querySelector(`[data-c=${nome}]`);
   c('protocolo').textContent = r.protocolo;
   c('descricao').textContent = r.descricao;
+
+  c('excluir').onclick = async () => {
+    if (!window.confirm(`Excluir permanentemente a denúncia ${r.protocolo}? As mensagens e os anexos também serão apagados.`)) return;
+    c('excluir').disabled = true;
+    try {
+      await api(`relatos/${r.id}`, undefined, 'DELETE');
+      aberto = null;
+      fecharDetalhe();
+      await carregar();
+    } catch (error) {
+      $('erroPainel').textContent = error.message;
+      c('excluir').disabled = false;
+    }
+  };
 
   const seletor = c('status');
   for (const [valor, rotulo] of Object.entries(status)) seletor.add(new Option(rotulo, valor));

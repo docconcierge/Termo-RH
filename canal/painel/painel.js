@@ -71,9 +71,10 @@ function montarDetalhe(r) {
   c('protocolo').textContent = r.protocolo;
   c('descricao').textContent = r.descricao;
 
-  c('excluir').onclick = async () => {
+  const botaoExcluir = c('excluir');
+  botaoExcluir.onclick = async () => {
     if (!window.confirm(`Excluir permanentemente a denúncia ${r.protocolo}? As mensagens e os anexos também serão apagados.`)) return;
-    c('excluir').disabled = true;
+    botaoExcluir.disabled = true;
     try {
       await api(`relatos/${r.id}`, undefined, 'DELETE');
       aberto = null;
@@ -81,7 +82,7 @@ function montarDetalhe(r) {
       await carregar();
     } catch (error) {
       $('erroPainel').textContent = error.message;
-      c('excluir').disabled = false;
+      botaoExcluir.disabled = false;
     }
   };
 

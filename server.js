@@ -35,11 +35,17 @@ const {
   setConfig
 } = require('./db');
 const DISC_DATA = require('./public/disc-data');
+const { iniciarCanal, trustProxy } = require('./canal');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Dias ate o link de assinatura expirar
 const EXPIRACAO_DIAS = 7;
+
+app.set('trust proxy', trustProxy());
+// Antes do parser global: o painel usa limite de corpo e cabeçalhos próprios.
+const canal = iniciarCanal({ criarTransporter });
+app.use('/rh/canal', canal.painel);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
@@ -967,11 +973,13 @@ function nomeArquivoSeguro(nome) {
 const servidor = app.listen(PORT, () => {
   console.log(`\nServidor rodando em http://localhost:${PORT}\n`);
 });
+canal.escutar();
 
 function encerrar(sinal) {
   console.log(`\n[${sinal}] Encerrando servidor...`);
   servidor.close(() => {
     fecharBanco();
+    canal.encerrar();
     console.log('Servidor encerrado.\n');
     process.exit(0);
   });

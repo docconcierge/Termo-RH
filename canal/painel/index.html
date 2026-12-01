@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Canal de Ética - Painel RH</title>
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="/rh/canal/painel.css">
+</head>
+<body>
+  <main id="login" class="caixa" hidden>
+    <img src="/logo.png" alt="Doc Concierge" class="logo">
+    <h1>Canal de Ética e Escuta</h1>
+    <p>Acesso restrito ao RH.</p>
+    <form id="formLogin">
+      <label for="usuario">Usuário</label><input id="usuario" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <p id="erroLogin" class="erro" role="alert"></p>
+      <button class="botao">Entrar</button>
+    </form>
+  </main>
+
+  <div id="painel" hidden>
+    <header>
+      <img src="/logo.png" alt="Doc Concierge" class="logo">
+      <h1>Canal de Ética e Escuta</h1>
+      <a href="/rh">Ambiente RH</a>
+      <button id="sair" class="botao claro">Sair</button>
+    </header>
+    <div class="colunas">
+      <section aria-label="Relatos">
+        <p id="resumo"></p>
+        <p id="linkPublico" hidden>Link para colaboradores: <code id="url"></code></p>
+        <div class="filtros">
+          <select id="fCategoria" aria-label="Categoria">
+            <option value="">Denúncias e sugestões</option>
+            <option value="denuncia">Denúncias</option>
+            <option value="sugestao">Sugestões</option>
+          </select>
+          <select id="fStatus" aria-label="Status"><option value="">Todos os status</option></select>
+          <button id="atualizar" class="botao claro">Atualizar</button>
+        </div>
+        <p id="erroPainel" class="erro" role="alert"></p>
+        <div id="lista"></div>
+        <div class="filtros">
+          <button id="anterior" class="botao claro">Anterior</button>
+          <button id="proxima" class="botao claro">Próxima</button>
+        </div>
+      </section>
+      <section id="detalhe" aria-label="Detalhe do relato"></section>
+    </div>
+  </div>
+
+  <template id="modelo">
+    <h2 data-c="protocolo"></h2>
+    <p><label>Status <select data-c="status"></select></label></p>
+    <dl data-c="dados"></dl>
+    <h3>Descrição</h3>
+    <p class="texto" data-c="descricao"></p>
+    <h3>Evidências</h3>
+    <ul data-c="anexos"></ul>
+    <h3>Mensagens</h3>
+    <div data-c="mensagens"></div>
+    <form data-c="responder">
+      <label>Nova mensagem<textarea rows="4" maxlength="3000" required></textarea></label>
+      <label>Destino
+        <select>
+          <option value="rh">Resposta ao relator (visível para quem relatou)</option>
+          <option value="nota">Nota interna (somente RH)</option>
+        </select>
+      </label>
+      <p class="erro" role="alert"></p>
+      <button class="botao">Registrar</button>
+    </form>
+  </template>
+  <script src="/rh/canal/painel.js"></script>
+</body>
+</html>

@@ -6,7 +6,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js",
-    "check": "node --check server.js && node --check db.js"
+    "check": "node --check server.js && node --check db.js",
+    "test": "node --test test/canal.test.js"
   },
   "engines": {
     "node": ">=22"

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Canal de Ética e Escuta - Doc Concierge</title>
+  <link rel="icon" href="/logo.png">
+  <link rel="stylesheet" href="/canal.css">
+</head>
+<body>
+  <svg class="simbolos" aria-hidden="true">
+    <symbol id="i-megafone" viewBox="0 0 24 24"><path d="M3 10v4l11 4V6L3 10Zm11-4 4-2v16l-4-2M6 15l1 5h3l-1-4M21 10v4"/></symbol>
+    <symbol id="i-lampada" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M8 14a6 6 0 1 1 8 0c-.7.7-1 1.3-1 2H9c0-.7-.3-1.3-1-2Z"/></symbol>
+    <symbol id="i-cadeado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></symbol>
+    <symbol id="i-mascara" viewBox="0 0 24 24"><path d="M3 8c3-1 6-1 9 0 3-1 6-1 9 0 0 5-2 8-5 8-2 0-3-2-4-2s-2 2-4 2c-3 0-5-3-5-8Zm4 3h2m6 0h2"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="m12 3 8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6l8-3Zm-4 9 3 3 5-6"/></symbol>
+    <symbol id="i-clipe" viewBox="0 0 24 24"><path d="m8 12 6-6a3 3 0 0 1 5 5l-8 8a5 5 0 0 1-7-7l8-8"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="m3 11 18-8-7 18-3-7-8-3Zm8 3 10-11"/></symbol>
+  </svg>
+
+  <main id="inicio" class="cartao inicio">
+    <img class="logo" src="/logo.png" alt="Doc Concierge">
+    <h1>Canal de Ética e Escuta</h1>
+    <p class="intro">Registre sua denúncia, sugestão de melhoria ou relato de forma segura, confidencial e sem retaliação.</p>
+    <div class="escolhas">
+      <a class="escolha escura" href="#denuncia"><svg aria-hidden="true"><use href="#i-megafone"/></svg><span>Registrar<br>Denúncia</span><b aria-hidden="true">›</b></a>
+      <a class="escolha clara" href="#sugestao"><svg aria-hidden="true"><use href="#i-lampada"/></svg><span>Sugerir<br>Melhoria</span><b aria-hidden="true">›</b></a>
+    </div>
+    <a class="link" href="#acompanhar">Já tenho um protocolo: acompanhar relato</a>
+    <ul class="garantias">
+      <li><svg aria-hidden="true"><use href="#i-cadeado"/></svg>Confidencialidade</li>
+      <li><svg aria-hidden="true"><use href="#i-mascara"/></svg>Possibilidade de anonimato</li>
+      <li><svg aria-hidden="true"><use href="#i-escudo"/></svg>Não retaliação</li>
+    </ul>
+  </main>
+
+  <main id="relato" class="cartao" hidden>
+    <header class="topo">
+      <a href="#inicio" aria-label="Voltar ao início"><img class="logo" src="/logo.png" alt="Doc Concierge"></a>
+      <div><h1>Canal de Ética e Escuta</h1><p>Sua manifestação faz a diferença.</p></div>
+    </header>
+    <p class="intro">Aqui você pode registrar uma denúncia, sugerir uma melhoria ou relatar qualquer situação que envolva conduta inadequada, assegurando um tratamento sigiloso e responsável.</p>
+    <form id="formRelato" novalidate>
+      <fieldset>
+        <legend>Identificação <i>*</i></legend>
+        <div class="radios">
+          <label><input type="radio" name="identificacao" value="anonima" checked> Anônima</label>
+          <label><input type="radio" name="identificacao" value="identificada"> Identificada</label>
+        </div>
+        <small>Se optar por se identificar, informe seu e-mail para envio da resposta e acompanhamento.</small>
+        <div id="blocoEmail" class="espaco" hidden>
+          <label for="email">Seu e-mail <i>*</i></label>
+          <input id="email" type="email" maxlength="254" autocomplete="email" placeholder="nome@exemplo.com">
+        </div>
+      </fieldset>
+      <div>
+        <label for="tipo">Tipo de relato <i>*</i></label>
+        <select id="tipo"><option value="">Selecione uma opção</option></select>
+      </div>
+      <p id="avisoSugestao" class="aviso" hidden><svg aria-hidden="true"><use href="#i-lampada"/></svg><span><strong>Sugestão de Melhoria</strong>Compartilhe sua ideia, proposta ou oportunidade de melhoria em processos, ambiente de trabalho, comunicação, entre outros.</span></p>
+      <div>
+        <label for="descricao"><span id="rotuloDescricao">Descrição</span> <i>*</i></label>
+        <textarea id="descricao" rows="6" maxlength="5000"></textarea>
+        <small class="contador"><span id="contador">0</span> / 5000</small>
+      </div>
+      <div id="camposDenuncia" class="tres">
+        <div><label for="dataOcorrido">Data do ocorrido</label><input id="dataOcorrido" type="date"><small>Opcional</small></div>
+        <div><label for="local">Local ou departamento</label><input id="local" maxlength="150" placeholder="Ex.: Financeiro"><small>Opcional</small></div>
+        <div><label for="pessoas">Pessoas envolvidas</label><input id="pessoas" maxlength="500" placeholder="Ex.: Equipe X"><small>Opcional</small></div>
+      </div>
+      <div id="camposSugestao" class="tres" hidden>
+        <div><label for="area">Área relacionada</label><input id="area" maxlength="150" placeholder="Ex.: DP, RH, Financeiro"><small>Opcional</small></div>
+        <div><label for="processo">Processo / tema</label><input id="processo" maxlength="200" placeholder="Ex.: Comunicação, sistema"><small>Opcional</small></div>
+        <div><label for="impacto">Impacto esperado</label><select id="impacto"><option value="">Selecione</option></select><small>Opcional</small></div>
+      </div>
+      <div>
+        <span class="rotulo">Evidências</span>
+        <input id="arquivos" class="oculto-visual" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+        <label id="solte" class="solte" for="arquivos"><svg aria-hidden="true"><use href="#i-clipe"/></svg><span><strong>Anexar arquivos</strong> ou arraste e solte aqui<small>Formatos aceitos: PDF, JPG, PNG, DOC ou DOCX (até 10 MB por arquivo, máximo de 5).</small></span></label>
+        <ul id="listaArquivos" class="arquivos"></ul>
+        <small>Arquivos podem guardar o nome do autor ou a localização da foto. Se quiser anonimato, remova essas informações antes de anexar.</small>
+      </div>
+      <p class="aviso"><svg aria-hidden="true"><use href="#i-escudo"/></svg><span><strong>Acompanhamento</strong>Após o envio, você receberá um número de protocolo e uma chave para acompanhar o andamento do seu relato.</span></p>
+      <p id="erroRelato" class="erro" role="alert"></p>
+      <button class="botao" id="enviar"><svg aria-hidden="true"><use href="#i-enviar"/></svg>Enviar relato</button>
+    </form>
+  </main>
+
+  <main id="sucesso" class="cartao estreito" hidden>
+    <img class="logo" src="/logo.png" alt="Doc Concierge">
+    <h1>Relato registrado</h1>
+    <p>Anote o protocolo e a chave. <strong>A chave não pode ser recuperada</strong> e só aparece agora.</p>
+    <dl class="codigos"><dt>Protocolo</dt><dd id="protocoloGerado"></dd><dt>Chave de acesso</dt><dd id="chaveGerada"></dd></dl>
+    <p id="anexosFalhos" class="erro" role="alert"></p>
+    <button class="botao claro" id="reenviar" type="button" hidden>Tentar anexar novamente</button>
+    <button class="botao" id="copiar" type="button">Copiar protocolo e chave</button>
+    <a class="link" href="#inicio">Já anotei, voltar ao início</a>
+  </main>
+
+  <main id="acompanhar" class="cartao estreito" hidden>
+    <a href="#inicio" aria-label="Voltar ao início"><img class="logo" src="/logo.png" alt="Doc Concierge"></a>
+    <h1>Acompanhar relato</h1>
+    <form id="formConsulta" novalidate>
+      <div><label for="protocolo">Protocolo</label><input id="protocolo" autocomplete="off" maxlength="20" placeholder="CEE-2026-XXXXXX"></div>
+      <div><label for="chave">Chave de acesso</label><input id="chave" autocomplete="off" maxlength="30" placeholder="XXXX-XXXX-XXXX-XXXX"></div>
+      <p id="erroConsulta" class="erro" role="alert"></p>
+      <button class="botao">Consultar</button>
+    </form>
+    <section id="andamento" hidden>
+      <p><span id="andStatus" class="etiqueta"></span></p>
+      <p id="andResumo"></p>
+      <div id="andMensagens" class="conversa"></div>
+      <form id="formMensagem">
+        <div>
+          <label for="mensagem">Enviar mensagem ao RH</label>
+          <textarea id="mensagem" rows="4" maxlength="3000"></textarea>
+        </div>
+        <p id="erroMensagem" class="erro" role="alert"></p>
+        <button class="botao claro">Enviar mensagem</button>
+      </form>
+    </section>
+    <a class="link" href="#inicio">Voltar ao início</a>
+  </main>
+  <script src="/canal.js"></script>
+</body>
+</html>

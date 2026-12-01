@@ -95,6 +95,23 @@ O diretório `data/` é montado como volume para preservar o banco entre recria�
 └── docker-compose.yml
 ```
 
+## Canal de Ética e Escuta
+
+- **Formulário público** (denúncia, sugestão e acompanhamento): porta `3002`, em servidor HTTP separado que só contém as rotas do canal.
+- **Painel do RH**: `/rh/canal` na porta dos termos, com login próprio (`CANAL_USERNAME` / `CANAL_PASSWORD`). É este endereço que se cadastra no GLPI.
+- **Dados**: `data/canal.db`, incluindo anexos e trilha de auditoria. Inclua no backup.
+
+Publique na internet **somente a porta 3002**, atrás de HTTPS. As rotas atuais da porta dos termos (3001) não exigem login, por isso ela deve ficar restrita à rede interna.
+
+Com proxy reverso, defina `TRUST_PROXY=1` e use no site do canal (nginx):
+
+```nginx
+access_log off;                                # não registrar IP de quem relata
+client_max_body_size 11m;
+proxy_set_header X-Forwarded-For $remote_addr; # ignora o valor enviado pelo cliente
+proxy_set_header X-Forwarded-Proto $scheme;
+```
+
 ## Segurança e dados
 
 - Nunca faça commit do `.env`, do banco SQLite ou de arquivos da pasta `data/`.
@@ -107,6 +124,7 @@ O diretório `data/` é montado como volume para preservar o banco entre recria�
 
 ```bash
 npm run check
+npm test
 npm audit --omit=dev
 ```
 

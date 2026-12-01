@@ -24,6 +24,7 @@
     </header>
     <nav class="abas" aria-label="Seções">
       <button data-aba="formularios" class="aba ativa">Formulários</button>
+      <button data-aba="documentos" class="aba">Documentos para assinar</button>
       <button data-aba="contatos" class="aba">Lista de funcionários <span id="qtdContatos"></span></button>
       <button data-aba="email" class="aba">E-mail em massa</button>
     </nav>
@@ -63,6 +64,31 @@
         <div class="linha-titulo"><h2>Destinatários</h2><label class="linha"><input id="todosContatos" type="checkbox"> Selecionar todos</label></div>
         <p id="contatosResumo" class="resumo"></p>
         <div id="listaContatos"></div>
+      </div>
+    </section>
+    <section id="painel-documentos" class="painel" hidden>
+      <div class="cartao">
+        <h2>Enviar documento para assinatura</h2>
+        <p>Crie um termo no portal ou anexe um contrato em PDF. O funcionário receberá um link individual para ler e assinar.</p>
+        <form id="formDocumento">
+          <label>Tipo de documento
+            <select id="docTipo"><option value="termo">Criar termo no portal</option><option value="contrato">Anexar contrato em PDF</option></select>
+          </label>
+          <label>Título <input id="docTitulo" maxlength="150" required></label>
+          <label>Funcionário
+            <select id="docDestinatario" required><option value="">Importe ou selecione um funcionário</option></select>
+          </label>
+          <div id="docTermo"><label>Conteúdo do termo <textarea id="docCorpo" rows="12" maxlength="30000" placeholder="Escreva as cláusulas e condições do termo." required></textarea></label></div>
+          <div id="docPdf" hidden><label>Contrato PDF (até 10 MB) <input id="docArquivo" type="file" accept="application/pdf,.pdf"></label></div>
+          <p class="ajuda">Após a assinatura, o PDF original será preservado e receberá uma página de registro com assinatura, signatário, data e hash do arquivo original.</p>
+          <button type="submit" class="botao primario">Criar e enviar</button>
+        </form>
+        <p id="estadoDocumento" class="sucesso" role="status"></p>
+      </div>
+      <div class="cartao">
+        <h2>Documentos enviados</h2>
+        <button id="atualizarDocumentos" class="botao claro" type="button">Atualizar</button>
+        <div id="listaDocumentos"></div>
       </div>
     </section>
     <section id="painel-email" class="painel" hidden>

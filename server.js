@@ -47,9 +47,10 @@ app.set('trust proxy', trustProxy());
 // Antes do parser global: o painel usa limite de corpo e cabeçalhos próprios.
 const canal = iniciarCanal({ criarTransporter });
 app.use('/rh/canal', canal.painel);
-const formularios = iniciarFormularios({ criarTransporter });
+const formularios = iniciarFormularios({ criarTransporter, getConfig });
 app.use('/rh/formularios', formularios.admin);
 app.use('/formularios', formularios.publico);
+app.use('/assinar-documento', formularios.assinaturas);
 
 app.use(express.json({ limit: '10mb' }));
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));

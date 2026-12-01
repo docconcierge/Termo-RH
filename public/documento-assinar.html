@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Assinar documento · Central RH</title><link rel="stylesheet" href="/documento-assinar.css">
+</head>
+<body>
+  <main class="cartao">
+    <img src="/logo.png" alt="Doc Concierge" class="logo">
+    <section id="carregando"><h1>Carregando documento…</h1></section>
+    <section id="erro" hidden><h1>Não foi possível abrir</h1><p id="mensagemErro"></p></section>
+    <section id="conteudo" hidden>
+      <h1 id="titulo"></h1>
+      <p>Você está assinando como <strong id="signatario"></strong>.</p>
+      <p>Leia o documento completo antes de assinar.</p>
+      <iframe id="visualizador" title="Documento para assinatura"></iframe>
+      <div class="assinatura">
+        <label for="assinatura">Assine no campo abaixo com o mouse ou o dedo.</label>
+        <canvas id="assinatura" width="720" height="200"></canvas>
+        <button id="limpar" class="secundario" type="button">Limpar assinatura</button>
+      </div>
+      <label class="confirmar"><input id="confirmado" type="checkbox"> Li o documento e concordo em assiná-lo eletronicamente.</label>
+      <button id="enviar" type="button">Confirmar e assinar</button>
+      <p id="erroEnvio" class="erro" role="alert"></p>
+    </section>
+    <section id="sucesso" hidden><h1>Assinatura registrada</h1><p id="mensagemSucesso"></p></section>
+  </main>
+  <script src="/documento-assinar.js"></script>
+</body>
+</html>

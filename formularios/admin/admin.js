@@ -62,6 +62,11 @@ function renderResumo() {
 async function carregarContatos() {
   contatos = await api('contatos');
   $('qtdContatos').textContent = `(${contatos.length})`;
+  const destinatario = $('docDestinatario');
+  const selecionadoAntes = destinatario.value;
+  destinatario.replaceChildren(new Option('Selecione um funcionário', ''));
+  contatos.forEach(c => destinatario.add(new Option(`${c.nome} · ${c.email}`, c.email)));
+  if (contatos.some(c => c.email === selecionadoAntes)) destinatario.value = selecionadoAntes;
   $('listaContatos').replaceChildren();
   for (const contato of contatos) {
     const linha = document.createElement('div');
@@ -121,6 +126,33 @@ async function carregarFormularios() {
     lista.append(cartao);
   }
   if (!formularios.length) lista.append(Object.assign(document.createElement('p'), { textContent: 'Nenhum formulário criado.' }));
+}
+
+async function carregarDocumentos() {
+  const documentos = await api('documentos');
+  const lista = $('listaDocumentos'); lista.replaceChildren();
+  for (const doc of documentos) {
+    const linha = document.createElement('article'); linha.className = 'form-item';
+    const titulo = document.createElement('h3'); titulo.textContent = doc.titulo;
+    const estado = doc.status === 'assinado' ? `Assinado em ${new Date(doc.assinado_em).toLocaleString('pt-BR')}` : 'Aguardando assinatura';
+    const detalhe = document.createElement('p'); detalhe.textContent = `${doc.tipo === 'termo' ? 'Termo criado no portal' : 'Contrato PDF'} · ${doc.nome} · ${doc.email} · ${estado}`;
+    const botoes = document.createElement('div'); botoes.className = 'botoes';
+    if (doc.status === 'assinado') {
+      const baixar = document.createElement('a'); baixar.className = 'botao claro'; baixar.textContent = 'Baixar assinado';
+      baixar.href = `/rh/formularios/api/documentos/${encodeURIComponent(doc.id)}/baixar`;
+      botoes.append(baixar);
+    } else {
+      const reenviar = document.createElement('button'); reenviar.type = 'button'; reenviar.className = 'botao claro'; reenviar.textContent = 'Reenviar link';
+      reenviar.addEventListener('click', async () => {
+        reenviar.disabled = true;
+        try { await api(`documentos/${encodeURIComponent(doc.id)}/reenviar`, {}); $('estadoDocumento').textContent = 'Link reenviado.'; }
+        catch (error) { mostrarErro(error.message); reenviar.disabled = false; }
+      });
+      botoes.append(reenviar);
+    }
+    linha.append(titulo, detalhe, botoes); lista.append(linha);
+  }
+  if (!documentos.length) lista.append(Object.assign(document.createElement('p'), { textContent: 'Nenhum documento enviado para assinatura.' }));
 }
 
 async function enviarEmLotes(url, emails, progresso) {
@@ -262,6 +294,42 @@ $('formEmail').addEventListener('submit', async evento => {
   finally { botao.disabled = false; }
 });
 
+$('docTipo').addEventListener('change', () => {
+  const contrato = $('docTipo').value === 'contrato';
+  $('docTermo').hidden = contrato; $('docCorpo').required = !contrato;
+  $('docPdf').hidden = !contrato; $('docArquivo').required = contrato;
+});
+$('formDocumento').addEventListener('submit', async evento => {
+  evento.preventDefault(); mostrarErro(''); $('estadoDocumento').textContent = '';
+  const tipo = $('docTipo').value;
+  const payload = {
+    tipo, titulo: $('docTitulo').value, email: $('docDestinatario').value,
+    corpo: tipo === 'termo' ? $('docCorpo').value : ''
+  };
+  if (tipo === 'contrato') {
+    const arquivo = $('docArquivo').files[0];
+    if (!arquivo) { mostrarErro('Selecione o PDF do contrato.'); return; }
+    if (arquivo.size > 10 * 1024 * 1024) { mostrarErro('O contrato precisa ter até 10 MB.'); return; }
+    payload.arquivoNome = arquivo.name;
+    payload.pdfBase64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error('Não foi possível ler o PDF.'));
+      reader.readAsDataURL(arquivo);
+    }).catch(error => { mostrarErro(error.message); return ''; });
+    if (!payload.pdfBase64) return;
+  }
+  const botao = $('formDocumento').querySelector('button[type="submit"]'); botao.disabled = true;
+  try {
+    const resultado = await api('documentos', payload);
+    $('estadoDocumento').textContent = resultado.mensagem;
+    $('formDocumento').reset(); $('docTipo').dispatchEvent(new Event('change'));
+    await carregarDocumentos();
+  } catch (error) { mostrarErro(error.message); }
+  finally { botao.disabled = false; }
+});
+$('atualizarDocumentos').addEventListener('click', () => carregarDocumentos().catch(error => mostrarErro(error.message)));
+
 document.querySelectorAll('.aba').forEach(botao => botao.addEventListener('click', () => {
   document.querySelectorAll('.aba').forEach(v => v.classList.toggle('ativa', v === botao));
   document.querySelectorAll('.painel').forEach(v => v.hidden = v.id !== `painel-${botao.dataset.aba}`);
@@ -273,12 +341,12 @@ $('loginForm').addEventListener('submit', async evento => {
   try {
     await api('login', { usuario: $('usuario').value, senha: $('senha').value });
     $('loginForm').reset(); mostrarApp();
-    await Promise.all([carregarContatos(), carregarFormularios()]);
+    await Promise.all([carregarContatos(), carregarFormularios(), carregarDocumentos()]);
   } catch (error) { $('erroLogin').textContent = error.message; }
 });
 $('sair').addEventListener('click', async () => { try { await api('logout', {}); mostrarLogin(); } catch (error) { mostrarErro(error.message); } });
 
-Promise.all([carregarContatos(), carregarFormularios()]).then(mostrarApp).catch(error => {
+Promise.all([carregarContatos(), carregarFormularios(), carregarDocumentos()]).then(mostrarApp).catch(error => {
   if (error.status === 401) mostrarLogin();
   else { mostrarLogin(); $('erroLogin').textContent = error.message; }
 });

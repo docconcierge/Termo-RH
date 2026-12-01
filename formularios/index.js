@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const express = require('express');
 const path = require('path');
 const banco = require('./banco');
+const { iniciarDocumentos } = require('../documentos');
 
 const DIRETORIO_ADMIN = path.join(__dirname, 'admin');
 const DIRETORIO_PUBLICO = path.join(__dirname, 'public');
@@ -75,7 +76,7 @@ function criarLimitePublico() {
   };
 }
 
-function criarAdmin({ criarTransporter }) {
+function criarAdmin({ criarTransporter, documentos }) {
   const router = express.Router();
   const sessoes = new Map();
   const tentativas = new Map();
@@ -90,7 +91,7 @@ function criarAdmin({ criarTransporter }) {
   });
   router.get('/', (req, res) => res.sendFile(path.join(DIRETORIO_ADMIN, 'index.html')));
   router.use(express.static(DIRETORIO_ADMIN, { index: false, redirect: false }));
-  router.use('/api', express.json({ limit: '2mb' }));
+  router.use('/api', express.json({ limit: '15mb' }));
   router.use('/api', (req, res, next) => {
     if (req.method === 'GET' || req.get('X-Formularios') === '1') return next();
     res.status(403).json({ erro: 'Requisição não autorizada.' });
@@ -124,6 +125,7 @@ function criarAdmin({ criarTransporter }) {
     if ((sessoes.get(id) || 0) <= Date.now()) return res.status(401).json({ erro: 'Entre novamente no painel RH.' });
     next();
   });
+  router.use('/api/documentos', documentos.admin);
   router.post('/api/logout', (req, res) => {
     sessoes.delete(tokenHash(cookie(req)));
     res.clearCookie('rh_forms', opcoesCookie(req)).json({ ok: true });
@@ -288,8 +290,14 @@ function criarPublico() {
   return router;
 }
 
-function iniciarFormularios({ criarTransporter }) {
-  return { admin: criarAdmin({ criarTransporter }), publico: criarPublico(), encerrar: banco.fechar };
+function iniciarFormularios({ criarTransporter, getConfig }) {
+  const documentos = iniciarDocumentos({ criarTransporter, getConfig });
+  return {
+    admin: criarAdmin({ criarTransporter, documentos }),
+    publico: criarPublico(),
+    assinaturas: documentos.publico,
+    encerrar: () => { banco.fechar(); documentos.fechar(); }
+  };
 }
 
 module.exports = { iniciarFormularios };
